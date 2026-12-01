@@ -45,8 +45,42 @@
         color: @green;
       }
 
+      header a:hover,
+      header a:focus {
+        background-color: @mantle;
+      }
+
       .star-count {
         color: @yellow;
+      }
+
+      .warning-active {
+        color: @red;
+      }
+
+      #train {
+        color: @subtext1;
+
+        > div > span {
+          background: @base;
+        }
+      }
+
+      #caravan {
+        div {
+          color: @subtext0;
+        }
+
+        #sleigh::before {
+          color: @maroon;
+        }
+
+        #rudolph::before {
+          color: @red;
+          text-shadow:
+            0 0 5px @red,
+            0 0 10px @red;
+        }
       }
 
       .quiet {
@@ -60,11 +94,22 @@
         color: @green;
       }
 
+      // Submit buttons are styled as links
+      input[type="submit"]:hover,
+      input[type="submit"]:focus {
+        background-color: @mantle;
+      }
+
       main {
         article {
           em {
             color: @text;
             text-shadow: 0 0 5px @text;
+          }
+
+          em.star {
+            color: @yellow;
+            text-shadow: 0 0 5px @yellow;
           }
 
           h2 {
@@ -124,59 +169,487 @@
           opacity: 1;
           color: @subtext0;
         }
+
+        .leaderboard-daydesc-first,
+        .privboard-star-firstonly {
+          color: @overlay0;
+        }
+
+        .leaderboard-daydesc-both,
+        .privboard-star-both {
+          color: @yellow;
+        }
+
+        .privboard-days > span,
+        .privboard-star-unlocked {
+          color: @surface1;
+        }
+
+        .puzzle-input {
+          border-color: @overlay0;
+          background: @surface0;
+          color: @text;
+          text-shadow: 0 0 5px @text;
+        }
+
         .calendar {
-          .calendar-color-w {
-            color: @text;
+          // Flash when a day unlocks
+          .calendar-day-new {
+            animation-name: catppuccin-aoc-day-new;
           }
-          .calendar-color-s {
-            color: @yellow;
-          }
-          .calendar-color-c {
-            color: @subtext1;
-          }
-          .calendar-color-g3 {
-            color: darken(@green, 3%);
-          }
-          .calendar-color-g2 {
-            color: @green;
-          }
-          .calendar-color-g4 {
-            color: darken(@green, 3.5%);
-          }
-          .calendar-color-u {
-            color: @sky;
-          }
-          .calendar-color-a {
-            color: @subtext0;
-          }
-          .calendar-color-g1 {
-            color: darken(@green, 2.5%);
-          }
-          .calendar-color-g0 {
-            color: darken(@green, 2%);
-          }
-          .calendar-color-l {
-            color: @red;
-          }
-          .calendar-mark-complete {
-            color: @yellow;
-          }
-          .calendar-mark-verycomplete {
-            color: @yellow;
-          }
-          .calendar-day {
-            color: @subtext1;
-          }
-          #calendar-countdown {
-            color: @subtext1;
+          .calendar-day-new .calendar-day {
+            animation-name: catppuccin-aoc-day-new-day;
           }
 
-          span {
+          // Locked days
+          > span {
             color: @surface0;
           }
 
           a {
             color: @surface2;
+          }
+
+          .calendar-day {
+            color: @overlay0;
+          }
+          a .calendar-day {
+            color: @subtext1;
+          }
+          .calendar-mark-complete,
+          .calendar-mark-verycomplete {
+            color: @yellow;
+          }
+          #calendar-countdown {
+            color: @subtext1;
+          }
+          .calendar-above {
+            background-color: @base;
+          }
+
+          .glow() {
+            text-shadow:
+              0 0 5px currentcolor,
+              0 0 10px currentcolor;
+          }
+          // 2021 ocean/crabs are also reused by 2024
+          .ocean(@depth) {
+            @t: ((@depth - 1) / 22);
+            color: mix(
+              @base,
+              mix(@blue, @sapphire, percentage(@t)),
+              percentage((@t * 0.75))
+            );
+          }
+          .ocean-layers(@depth) when (@depth > 0) {
+            .ocean-layers((@depth - 1));
+            .calendar-color-w@{depth} {
+              .ocean(@depth);
+            }
+          }
+          .crabs(@prefix: ~"") {
+            .calendar-color-@{prefix}c1 {
+              color: @red;
+            }
+            .calendar-color-@{prefix}c2 {
+              color: @peach;
+            }
+            .calendar-color-@{prefix}c3 {
+              color: @green;
+            }
+            .calendar-color-@{prefix}c4 {
+              color: @blue;
+            }
+            .calendar-color-@{prefix}c5 {
+              color: @pink;
+            }
+            .calendar-color-@{prefix}c1,
+            .calendar-color-@{prefix}c2,
+            .calendar-color-@{prefix}c3,
+            .calendar-color-@{prefix}c4,
+            .calendar-color-@{prefix}c5 {
+              .glow();
+            }
+          }
+
+          &:has(a[href^="/2021/"]) {
+            .ocean-layers(23);
+            .crabs();
+            .calendar-color-s {
+              color: @text;
+            }
+            .calendar-color-r {
+              color: @red;
+            }
+            .calendar-color-o {
+              color: @maroon;
+            }
+            .calendar-color-g {
+              color: @flamingo;
+            }
+            .calendar-color-d {
+              color: @overlay0;
+            }
+          }
+
+          &:has(a[href^="/2022/"]) {
+            .calendar-color-w {
+              color: @text;
+            }
+            .calendar-color-c {
+              color: @subtext1;
+            }
+            .calendar-color-a {
+              color: @subtext0;
+            }
+            .calendar-color-s,
+            .calendar-color-y {
+              color: @yellow;
+            }
+            .calendar-color-u {
+              color: @sky;
+            }
+            .calendar-color-l {
+              color: @red;
+            }
+            .calendar-color-o {
+              color: @peach;
+            }
+            .calendar-color-p {
+              color: @maroon;
+            }
+            .calendar-color-d {
+              color: @overlay0;
+            }
+            .calendar-color-g0 {
+              color: darken(@green, 2%);
+            }
+            .calendar-color-g1 {
+              color: darken(@green, 2.5%);
+            }
+            .calendar-color-g2 {
+              color: @green;
+            }
+            .calendar-color-g3 {
+              color: darken(@green, 3%);
+            }
+            .calendar-color-g4 {
+              color: darken(@green, 3.5%);
+            }
+          }
+
+          &:has(a[href^="/2023/"]) {
+            .calendar-color-w {
+              color: @text;
+            }
+            .calendar-color-m {
+              color: @subtext1;
+            }
+            .calendar-color-a {
+              color: @subtext0;
+            }
+            .calendar-color-l {
+              color: @lavender;
+            }
+            .calendar-color-b {
+              color: @blue;
+            }
+            .calendar-color-g {
+              color: @green;
+            }
+            .calendar-color-i {
+              color: @maroon;
+            }
+            .calendar-color-n {
+              color: @flamingo;
+            }
+            .calendar-color-k {
+              color: @overlay0;
+            }
+            .calendar-color-s {
+              color: @yellow;
+            }
+            .calendar-color-y {
+              color: @yellow;
+              .glow();
+            }
+            .calendar-color-v {
+              color: @red;
+              .glow();
+            }
+
+            .islefall > span {
+              color: @lavender;
+              .glow();
+            }
+            .gearfall > span {
+              color: @subtext1;
+            }
+            .sandfall > span {
+              color: @yellow;
+            }
+            .snowfall > span {
+              color: @text;
+            }
+            .lavafall > span {
+              animation-name: catppuccin-aoc-lavafall;
+            }
+          }
+
+          &:has(a[href^="/2024/"]) {
+            .crabs(1);
+            .calendar-color-1w1 {
+              .ocean(1);
+            }
+            .calendar-color-1w3 {
+              .ocean(3);
+            }
+            .calendar-color-1w4 {
+              .ocean(4);
+            }
+            .calendar-color-0w,
+            .calendar-color-1s,
+            .calendar-color-2w,
+            .calendar-color-3w {
+              color: @text;
+            }
+            .calendar-color-w,
+            .calendar-color-3m,
+            .calendar-color-8e,
+            .calendar-color-8k,
+            .calendar-color-8w {
+              color: @subtext1;
+            }
+            .calendar-color-2a,
+            .calendar-color-3a,
+            .calendar-color-6t {
+              color: @subtext0;
+            }
+            .calendar-color-6d,
+            .calendar-color-9p,
+            .calendar-color-9s {
+              color: @surface1;
+            }
+            .calendar-color-0l,
+            .calendar-color-3l {
+              color: @lavender;
+            }
+            .calendar-color-0b {
+              color: mix(@blue, @surface2, 50%);
+            }
+            .calendar-color-3b,
+            .calendar-color-8b {
+              color: @blue;
+            }
+            .calendar-color-0p {
+              color: @mauve;
+            }
+            .calendar-color-2u {
+              color: @sky;
+            }
+            .calendar-color-0r,
+            .calendar-color-1r,
+            .calendar-color-2l,
+            .calendar-color-8r {
+              color: @red;
+            }
+            .calendar-color-1o,
+            .calendar-color-3i,
+            .calendar-color-8d {
+              color: @maroon;
+            }
+            .calendar-color-2s {
+              color: @yellow;
+            }
+            .calendar-color-3s {
+              color: @yellow;
+            }
+            .calendar-color-1g,
+            .calendar-color-3n,
+            .calendar-color-8n {
+              color: @flamingo;
+            }
+            .calendar-color-3g {
+              color: @green;
+            }
+            .calendar-color-5g,
+            .calendar-color-6b {
+              color: @green;
+            }
+            .calendar-color-2g0 {
+              color: darken(@green, 2%);
+            }
+            .calendar-color-2g1 {
+              color: darken(@green, 2.5%);
+            }
+            .calendar-color-2g2 {
+              color: @green;
+            }
+            .calendar-color-2g3 {
+              color: darken(@green, 3%);
+            }
+            .calendar-color-2g4 {
+              color: darken(@green, 3.5%);
+            }
+
+            // Glowing
+            .calendar-color-3y,
+            .calendar-color-5y,
+            .calendar-color-6y,
+            .calendar-color-7y,
+            .calendar-color-8y {
+              color: @yellow;
+              .glow();
+            }
+            .calendar-color-3v,
+            .calendar-color-5r,
+            .calendar-color-6r,
+            .calendar-color-8i {
+              color: @red;
+              .glow();
+            }
+            .calendar-color-5o,
+            .calendar-color-6o {
+              color: @peach;
+              .glow();
+            }
+            .calendar-color-5u,
+            .calendar-color-6u,
+            .calendar-color-9n {
+              color: @blue;
+              .glow();
+            }
+            .calendar-color-6g {
+              color: @green;
+              .glow();
+            }
+            .calendar-color-6n {
+              color: @overlay0;
+              .glow();
+            }
+            .calendar-color-9c {
+              color: @text;
+              .glow();
+            }
+            .calendar-color-9u {
+              color: @sky;
+              .glow();
+            }
+
+            .calendar-color-0r::before {
+              color: @yellow;
+              .glow();
+            }
+            .calendar-color-9p::after {
+              color: @rosewater;
+              .glow();
+            }
+            .calendar-9-path {
+              color: @text;
+              .glow();
+            }
+            .calendar-3-snowfall > span {
+              color: @text;
+            }
+            .calendar-color-7y .calendar-anim7 {
+              animation-name: catppuccin-aoc-star;
+            }
+            .calendar-4-firework > span > span {
+              animation-name: catppuccin-aoc-firework;
+            }
+          }
+
+          &:has(a[href^="/2025/"]) {
+            .calendar-color-w {
+              color: @text;
+            }
+            .calendar-color-m {
+              color: @subtext1;
+            }
+            .calendar-color-a {
+              color: @subtext0;
+            }
+            .calendar-color-k {
+              color: @overlay0;
+            }
+            .calendar-color-t {
+              color: @surface1;
+            }
+            .calendar-color-r {
+              color: @red;
+            }
+            .calendar-color-o {
+              color: @peach;
+            }
+            .calendar-color-b,
+            .calendar-color-y {
+              color: @yellow;
+            }
+            .calendar-color-g {
+              color: @green;
+            }
+            .calendar-color-f {
+              color: @green;
+            }
+            .calendar-color-e {
+              color: @teal;
+            }
+            .calendar-color-c {
+              color: @sky;
+            }
+            .calendar-color-u {
+              color: @blue;
+            }
+            .calendar-color-v {
+              color: @mauve;
+            }
+            .calendar-color-d,
+            .calendar-color-n {
+              color: @flamingo;
+            }
+            .calendar-color-Y {
+              color: @yellow;
+              .glow();
+            }
+            .calendar-color-F {
+              color: @peach;
+              .glow();
+            }
+            .calendar-color-1,
+            .calendar-color-2,
+            .calendar-color-3,
+            .calendar-color-4,
+            .calendar-color-5 {
+              animation-name: catppuccin-aoc-reactor;
+            }
+          }
+
+          &:has(a[href^="/2026/"]) {
+            .calendar-color-a {
+              color: @subtext0;
+            }
+            .calendar-color-r {
+              color: @red;
+            }
+            .calendar-color-g {
+              color: @green;
+            }
+            .calendar-color-n {
+              color: @flamingo;
+            }
+            .calendar-color-Y {
+              color: @yellow;
+              .glow();
+            }
+
+            a:hover,
+            a:focus {
+              background-color: transparent !important;
+            }
+            a:hover::before,
+            a:focus::before {
+              background-color: fade(@overlay2, 20%);
+            }
           }
         }
 
@@ -193,6 +666,17 @@
           color: @overlay0;
         }
 
+        // Days not yet released
+        .stats > span,
+        .stats > span .stats-firstonly,
+        .stats > span .stats-both {
+          color: @overlay0;
+        }
+
+        .stats > a {
+          color: @subtext1;
+        }
+
         a:hover {
           background-color: @mantle !important;
         }
@@ -203,6 +687,127 @@
           border-color: @surface0;
           background: @crust;
         }
+      }
+    }
+
+    @keyframes catppuccin-aoc-day-new {
+      0% {
+        color: @surface0;
+        text-shadow: 0 0 5px transparent;
+      }
+      25% {
+        color: @text;
+        text-shadow: 0 0 5px @text;
+      }
+      100% {
+        color: @surface2;
+        text-shadow: 0 0 5px transparent;
+      }
+    }
+
+    @keyframes catppuccin-aoc-day-new-day {
+      0% {
+        color: @overlay0;
+        text-shadow: 0 0 5px transparent;
+      }
+      25% {
+        color: @text;
+        text-shadow: 0 0 5px @text;
+      }
+      100% {
+        color: @subtext1;
+        text-shadow: 0 0 5px transparent;
+      }
+    }
+
+    @keyframes catppuccin-aoc-reactor {
+      0% {
+        color: @sky;
+      }
+      100% {
+        color: @blue;
+      }
+    }
+
+    @keyframes catppuccin-aoc-lavafall {
+      0% {
+        transform: translateY(0);
+        opacity: 0;
+        color: @peach;
+        text-shadow:
+          0 0 3px @peach,
+          0 0 10px @peach,
+          0 0 20px @peach;
+      }
+      20%,
+      80% {
+        opacity: 0.8;
+      }
+      100% {
+        transform: translateY(3ch);
+        opacity: 0;
+        color: @red;
+        text-shadow:
+          0 0 3px @red,
+          0 0 10px @red,
+          0 0 20px @red;
+      }
+    }
+
+    @keyframes catppuccin-aoc-star {
+      0% {
+        opacity: 0.2;
+        filter: grayscale(100%) brightness(100%);
+        text-shadow: 0 0 0 @yellow;
+      }
+      10% {
+        opacity: 1;
+        filter: grayscale(100%) brightness(1000%);
+        text-shadow:
+          0 0 5px @yellow,
+          0 0 10px @yellow,
+          0 0 50px @yellow,
+          0 0 100px @yellow;
+      }
+      100% {
+        opacity: 1;
+        filter: grayscale(0%) brightness(100%);
+        text-shadow: 0 0 5px @yellow;
+      }
+    }
+
+    @keyframes catppuccin-aoc-firework {
+      0% {
+        opacity: 0;
+        transform: translateX(0) translateY(-0.5ch);
+        color: @text;
+      }
+      49% {
+        opacity: 0.5;
+        color: @text;
+      }
+      50% {
+        opacity: 1;
+        transform: translateX(0) translateY(-0.5ch);
+        color: @red;
+      }
+      60% {
+        color: @yellow;
+      }
+      70% {
+        color: @green;
+      }
+      80% {
+        color: @sky;
+      }
+      90% {
+        opacity: 1;
+        color: @blue;
+      }
+      100% {
+        opacity: 0;
+        transform: translateX(5ch) translateY(-0.5ch);
+        color: @mauve;
       }
     }
   }
