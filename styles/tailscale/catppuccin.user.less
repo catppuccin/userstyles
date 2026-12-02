@@ -1,0 +1,168 @@
+/* ==UserStyle==
+@name Tailscale Catppuccin
+@namespace github.com/catppuccin/userstyles/styles/tailscale
+@homepageURL https://github.com/catppuccin/userstyles/tree/main/styles/tailscale
+@version 2000.01.01
+@updateURL https://github.com/catppuccin/userstyles/raw/main/styles/tailscale/catppuccin.user.less
+@supportURL https://github.com/catppuccin/userstyles/issues?q=is%3Aopen+is%3Aissue+label%3Atailscale
+@description Soothing pastel theme for Tailscale
+@author Catppuccin
+@license MIT
+
+@preprocessor less
+@var select lightFlavor "Light Flavor" ["latte:Latte*", "frappe:Frappé", "macchiato:Macchiato", "mocha:Mocha"]
+@var select darkFlavor "Dark Flavor" ["latte:Latte", "frappe:Frappé", "macchiato:Macchiato", "mocha:Mocha*"]
+@var select accentColor "Accent" ["rosewater:Rosewater", "flamingo:Flamingo", "pink:Pink", "mauve:Mauve*", "red:Red", "maroon:Maroon", "peach:Peach", "yellow:Yellow", "green:Green", "teal:Teal", "blue:Blue", "sapphire:Sapphire", "sky:Sky", "lavender:Lavender", "subtext0:Gray"]
+==/UserStyle== */
+
+@import "https://userstyles.catppuccin.com/lib/std/v1.less";
+
+@-moz-document domain("console.tailscale.com") {
+  :root:not(.dark) {
+    #catppuccin(@lightFlavor, light);
+  }
+  :root.dark {
+    #catppuccin(@darkFlavor, dark);
+  }
+
+  #catppuccin(@flavor, @mode) {
+    #lib.palette();
+    #lib.defaults();
+
+    #rgb(white, if(@mode = light, @base, @text));
+
+    & when (@mode = light) {
+      #rgb(gray-0, @base);
+      #rgb(gray-50, @mantle);
+      #rgb(gray-100, @mantle);
+      #rgb(gray-200, @surface0);
+      #rgb(gray-300, @surface1);
+      #rgb(gray-400, @overlay1);
+      #rgb(gray-500, @subtext0);
+      #rgb(gray-600, @subtext1);
+      #rgb(gray-700, @text);
+      #rgb(gray-800, @text);
+      #rgb(gray-900, @text);
+      #rgb(gray-1000, @text);
+      #rgb(gray-1100, @text);
+    }
+    & when (@mode = dark) {
+      #rgb(gray-0, @text);
+      #rgb(gray-50, @text);
+      #rgb(gray-100, @text);
+      #rgb(gray-200, @subtext1);
+      #rgb(gray-300, @subtext1);
+      #rgb(gray-400, @subtext0);
+      #rgb(gray-500, @overlay0);
+      #rgb(gray-600, @surface1);
+      #rgb(gray-700, @surface0);
+      #rgb(gray-800, mix(@surface0, @base, 50%));
+      #rgb(gray-900, @base);
+      #rgb(gray-1000, @mantle);
+      #rgb(gray-1100, @crust);
+    }
+
+    #scale(red, @red, @mode);
+    #scale(yellow, @yellow, @mode);
+    #scale(orange, @peach, @mode);
+    #scale(green, @green, @mode);
+    #scale(blue, @accent, @mode);
+    #scale(purple, @mauve, @mode);
+
+    --color-codemirror-background: @base;
+    --color-codemirror-border: @surface0;
+    --default-ring-color: fade(@accent, 50%);
+
+    .cm-s-tailscale {
+      .cm-cursor {
+        border-left-color: @rosewater;
+      }
+      .cm-gutters,
+      .cm-foldGutter .cm-gutterElement {
+        color: @overlay1;
+      }
+      .cm-selectionLayer .cm-selectionBackground {
+        background-color: fade(@overlay2, 25%) !important;
+      }
+      span.cm-property {
+        color: @blue;
+      }
+      span.cm-string {
+        color: @green;
+      }
+      span.cm-number {
+        color: @peach;
+      }
+      span.cm-keyword {
+        color: @mauve;
+      }
+      span.cm-comment {
+        color: @overlay2;
+      }
+      &.cm-focused .cm-nonmatchingBracket {
+        color: @red;
+      }
+    }
+
+    .button.text-white,
+    .text-white[class*="bg-blue-"],
+    .text-white[class*="bg-red-"],
+    .text-white[class*="bg-green-"],
+    .text-white[class*="bg-yellow-"],
+    .text-white[class*="bg-orange-"],
+    .text-white[class*="bg-purple-"] {
+      color: @base;
+    }
+
+    #solid-button(blue, @accent);
+    #solid-button(red, @red);
+    #solid-button(green, @green);
+  }
+}
+
+#solid-button(@hue, @color) {
+  .button[class*="bg-@{hue}-"] {
+    background-color: @color;
+    border-color: @color;
+
+    &:hover {
+      background-color: darken(@color, 6%);
+      border-color: darken(@color, 6%);
+    }
+  }
+}
+
+#rgb(@id, @color) {
+  @r: round(red(@color));
+  @g: round(green(@color));
+  @b: round(blue(@color));
+  --color-@{id}: ~"@{r} @{g} @{b}";
+}
+
+#scale(@id, @color, @mode) when (@mode = light) {
+  #rgb(~"@{id}-0", mix(@color, @base, 10%));
+  #rgb(~"@{id}-50", mix(@color, @base, 20%));
+  #rgb(~"@{id}-100", mix(@color, @base, 35%));
+  #rgb(~"@{id}-200", mix(@color, @base, 60%));
+  #rgb(~"@{id}-300", mix(@color, @base, 85%));
+  #rgb(~"@{id}-400", @color);
+  #rgb(~"@{id}-500", @color);
+  #rgb(~"@{id}-600", @color);
+  #rgb(~"@{id}-700", mix(@color, @text, 75%));
+  #rgb(~"@{id}-800", mix(@color, @text, 60%));
+  #rgb(~"@{id}-900", mix(@color, @text, 45%));
+}
+
+#scale(@id, @color, @mode) when (@mode = dark) {
+  #rgb(~"@{id}-0", @crust);
+  #rgb(~"@{id}-50", @color);
+  #rgb(~"@{id}-100", @color);
+  #rgb(~"@{id}-200", @color);
+  #rgb(~"@{id}-300", @color);
+  #rgb(~"@{id}-400", @color);
+  #rgb(~"@{id}-500", mix(@color, @base, 70%));
+  #rgb(~"@{id}-600", mix(@color, @base, 30%));
+  #rgb(~"@{id}-700", mix(@color, @base, 22%));
+  #rgb(~"@{id}-800", mix(@color, @base, 16%));
+  #rgb(~"@{id}-900", mix(@color, @base, 10%));
+}
