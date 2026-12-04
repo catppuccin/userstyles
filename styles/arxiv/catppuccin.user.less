@@ -1,0 +1,904 @@
+/* ==UserStyle==
+@name arXiv Catppuccin
+@namespace github.com/catppuccin/userstyles/styles/arxiv
+@homepageURL https://github.com/catppuccin/userstyles/tree/main/styles/arxiv
+@version 2000.01.01
+@updateURL https://github.com/catppuccin/userstyles/raw/main/styles/arxiv/catppuccin.user.less
+@supportURL https://github.com/catppuccin/userstyles/issues?q=is%3Aopen+is%3Aissue+label%3Aarxiv
+@description Soothing pastel theme for arXiv
+@author Catppuccin
+@license MIT
+
+@preprocessor less
+@var select lightFlavor "Light Flavor" ["latte:Latte*", "frappe:Frappé", "macchiato:Macchiato", "mocha:Mocha"]
+@var select darkFlavor "Dark Flavor" ["latte:Latte", "frappe:Frappé", "macchiato:Macchiato", "mocha:Mocha*"]
+@var select accentColor "Accent" ["rosewater:Rosewater", "flamingo:Flamingo", "pink:Pink", "mauve:Mauve*", "red:Red", "maroon:Maroon", "peach:Peach", "yellow:Yellow", "green:Green", "teal:Teal", "blue:Blue", "sapphire:Sapphire", "sky:Sky", "lavender:Lavender", "subtext0:Gray"]
+==/UserStyle== */
+
+@import "https://userstyles.catppuccin.com/lib/std/v1.less";
+
+@-moz-document domain("arxiv.org") {
+  :root {
+    @media (prefers-color-scheme: light) {
+      #catppuccin(@lightFlavor);
+    }
+    @media (prefers-color-scheme: dark) {
+      #catppuccin(@darkFlavor);
+    }
+  }
+
+  #catppuccin(@flavor) {
+    #lib.palette();
+    #lib.defaults();
+
+    @input-focus-lift: 5%;
+
+    &,
+    body {
+      background-color: @base;
+      color: @text;
+    }
+
+    a {
+      color: @text;
+
+      &:hover,
+      &:visited {
+        color: @accent;
+      }
+    }
+
+    strong {
+      color: @accent;
+    }
+
+    h1,
+    .title {
+      color: @text;
+    }
+
+    code {
+      background-color: @surface0;
+      color: @text;
+    }
+
+    .label {
+      color: @text;
+    }
+
+    .box {
+      background-color: @base;
+      color: @text;
+    }
+
+    .has-text-white {
+      color: @base !important;
+    }
+    .has-text-grey,
+    .has-text-grey-dark {
+      color: @subtext0 !important;
+    }
+    .has-text-black-bis {
+      color: @accent !important;
+    }
+    .is-warning {
+      color: @red;
+    }
+
+    /* archive intro red is hardcoded by arxiv */
+    #content p em {
+      color: @red;
+    }
+
+    .MathJax {
+      img {
+        filter: @text-filter;
+      }
+      .noError {
+        color: @red;
+      }
+    }
+
+    .md-icon svg {
+      fill: @text;
+    }
+
+    input[type="text"],
+    input[type="search"],
+    input[type="password"],
+    input[type="email"],
+    input[type="number"],
+    input[type="button"],
+    input[type="submit"],
+    textarea,
+    select,
+    .input,
+    .control input {
+      background-color: @base;
+      color: @text;
+      border-color: @surface0;
+
+      &:focus {
+        background-color: lighten(@mantle, @input-focus-lift);
+        color: @text;
+      }
+
+      &::placeholder {
+        color: @subtext0;
+      }
+    }
+
+    input[type="radio"],
+    input[type="checkbox"] {
+      accent-color: @accent;
+    }
+
+    /* bulma arrow uses blue border */
+    .select:not(.is-multiple):not(.is-loading) {
+      &::after {
+        border-color: @accent;
+      }
+      &:hover::after {
+        border-color: @text;
+      }
+    }
+    select option {
+      background-color: @base;
+      color: @text;
+    }
+    select option:checked,
+    select option:hover,
+    select option:focus {
+      background-color: @accent;
+      color: @base;
+    }
+
+    /* arxiv sets a blue focus ring and grey hover border on selects */
+    select {
+      &:hover {
+        border-color: @overlay1;
+      }
+      &:focus {
+        @focus-ring-spread: 1.75px;
+        border-color: @accent;
+        box-shadow: 0 0 0 @focus-ring-spread fade(@accent, 25%);
+      }
+    }
+
+    .checkbox:hover,
+    .radio:hover {
+      color: @accent;
+    }
+
+    .button {
+      background-color: @accent;
+      color: @base;
+      border-color: @surface1;
+
+      &.is-link {
+        background-color: @accent;
+        color: @base;
+
+        &:hover,
+        &.is-hovered {
+          background-color: fade(@accent, 80%);
+          color: @base;
+        }
+      }
+    }
+
+    .search-block {
+      .select.is-small select {
+        background-color: @base;
+        color: @text;
+        border-color: transparent;
+      }
+      .button {
+        background-color: @base;
+        color: @text;
+      }
+    }
+
+    #header,
+    .md-header,
+    header,
+    .identity,
+    .mobile-header {
+      background-color: @mantle;
+      color: @text;
+
+      .md-icon svg {
+        fill: @text;
+      }
+
+      a {
+        color: @text;
+
+        &:visited {
+          color: @subtext1;
+        }
+
+        &:hover {
+          color: @accent;
+        }
+      }
+
+      /* arxiv forces near white text so override with important */
+      .ds-site-header-login {
+        color: @text !important;
+
+        &:hover {
+          color: @accent !important;
+        }
+      }
+
+      /* black png logo vanishes on dark */
+      .ds-site-header-logo img {
+        filter: @text-filter;
+      }
+    }
+
+    .html-header-nav {
+      p {
+        color: @text;
+      }
+      a {
+        color: @text !important;
+        text-decoration-color: @text;
+
+        /* arxiv makes these labels transparent */
+        span {
+          color: @text !important;
+        }
+
+        /* hover and focus colors for header buttons */
+        &:hover,
+        &:focus-visible {
+          background-color: @surface0;
+          color: @accent !important;
+
+          span {
+            color: @accent !important;
+          }
+        }
+      }
+    }
+
+    /* report issue dialog and its backdrop are warm grey by default */
+    #modal-form {
+      background-color: @base;
+      color: @text;
+      border-color: @surface1;
+
+      &::backdrop {
+        background-color: fade(@crust, 80%);
+      }
+
+      .form-control {
+        background-color: @mantle;
+        color: @text;
+        border-color: @surface1;
+
+        &:focus {
+          border-color: @accent;
+          outline-color: @accent;
+        }
+      }
+      .modal-submit {
+        background-color: @surface0;
+        color: @text;
+        border-color: @surface1;
+      }
+    }
+
+    .ds-announcement {
+      background-color: @mantle;
+      color: @text;
+
+      .ds-announcement-text {
+        color: @text;
+      }
+
+      a {
+        color: @accent;
+      }
+    }
+
+    .ds-site-footer,
+    footer {
+      background-color: @mantle;
+      color: @text;
+      border-color: @surface0;
+
+      .ds-site-footer-ack,
+      .ds-site-footer-sep {
+        color: @text;
+      }
+
+      a {
+        color: @text;
+
+        &:hover,
+        &:active {
+          color: @accent;
+          border-bottom-color: @accent;
+        }
+      }
+
+      .column ul li {
+        &,
+        a {
+          color: @text !important;
+        }
+        .help {
+          color: @text;
+        }
+      }
+    }
+
+    .tag:not(body) {
+      background-color: @text;
+      color: @base;
+
+      &.is-link {
+        background-color: @accent;
+        color: @base;
+      }
+
+      &.is-light a {
+        color: @base;
+      }
+    }
+
+    .search-hit {
+      color: @accent !important;
+      background-color: @base !important;
+    }
+
+    .message {
+      &.is-link {
+        background-color: @base;
+
+        .message-header {
+          background-color: @accent;
+          color: @base;
+        }
+        .message-body {
+          color: @text;
+          border-color: @text;
+        }
+      }
+
+      strong {
+        color: @accent;
+      }
+    }
+
+    .message-alert {
+      background-color: @surface1 !important;
+      color: @text;
+      border-color: @surface1 !important;
+
+      a {
+        color: @blue;
+
+        &:visited {
+          color: @green;
+        }
+      }
+    }
+
+    .pagination-link {
+      background-color: @text;
+      color: @base !important;
+      border-color: @base;
+
+      &.is-current {
+        background-color: @accent;
+      }
+      &.is-current:hover {
+        background-color: fade(@accent, 80%);
+      }
+      &:visited {
+        color: @base;
+      }
+      &:hover {
+        background-color: fade(@text, 80%);
+      }
+    }
+
+    .pagination-ellipsis {
+      color: @text;
+    }
+
+    .pagination-next,
+    .pagination-previous {
+      background-color: @accent;
+      color: @base !important;
+      border-color: @base;
+
+      &:hover {
+        background-color: fade(@accent, 80%);
+      }
+    }
+
+    .morefewer {
+      a {
+        color: @accent;
+      }
+      /* arxiv inline style so breaks if markup changes */
+      span[style*="#454545"] {
+        color: @subtext1 !important;
+      }
+    }
+
+    #abs-outer {
+      .subheader {
+        background-color: @base;
+        border-color: @surface0;
+        h1 {
+          color: @accent;
+        }
+      }
+      .extra-services .bib-cite-button {
+        color: @accent;
+      }
+    }
+
+    .extra-services,
+    .full-text,
+    .browse,
+    .extra-ref-cite,
+    .extra-third-party,
+    .extra-general,
+    .dblp,
+    .bookmarks {
+      border-color: @surface1;
+    }
+
+    #abs blockquote.abstract {
+      background-color: @base;
+      color: @text;
+    }
+
+    .bib-selected {
+      color: @text;
+    }
+    .bib-sidebar-msgs .msg {
+      color: @subtext0;
+    }
+
+    #labstabs {
+      .toggle {
+        background-color: @base;
+        border-color: @surface0;
+
+        .lab-switch {
+          .slider {
+            background-color: @surface1;
+          }
+          input.enabled + .slider {
+            background-color: @accent;
+            box-shadow: 0 0 1px @accent;
+          }
+        }
+      }
+
+      /* arxiv black beats em rule so override with important */
+      .lab-name em {
+        color: @text !important;
+      }
+
+      .labstabs {
+        > label {
+          background-color: @surface0;
+          color: @text;
+        }
+        input[type="radio"]:checked + label {
+          background-color: @text;
+          color: @base;
+        }
+      }
+    }
+
+    .ltx_title,
+    .ltx_note_mark {
+      color: @text;
+    }
+    .ltx_TOC {
+      color: @text;
+      background-color: @surface0;
+
+      span {
+        color: @text;
+      }
+      a {
+        text-decoration-color: @accent;
+      }
+    }
+    nav.ltx_TOC.active {
+      background-image: none;
+    }
+    #openForm,
+    #small-report-button {
+      background-color: @red;
+      color: @base;
+      border-color: @red;
+
+      &:hover {
+        background-color: fade(@red, 80%);
+        color: @base;
+      }
+    }
+
+    .md-nav--secondary .md-nav__title {
+      background-color: @base;
+      box-shadow: 0 0 8px 8px @base;
+    }
+
+    .message-alert[style*="border:1px solid #c9dcff; border-radius:1em; padding: 1em 1.5em; background-color: #f4f7fd"] {
+      background-color: @base;
+    }
+
+    .md-sidebar--primary {
+      background-color: @surface0;
+
+      .md-nav__title ~ .md-nav__list {
+        background-color: @surface0;
+      }
+    }
+
+    .md-nav--primary .md-nav__item--active {
+      > .md-nav__link {
+        color: @accent;
+      }
+
+      &.md-nav__item--nested label {
+        color: @text;
+      }
+    }
+
+    /* arxiv nests deeper than the rule above so match its full path */
+    nav.md-nav.md-nav--primary
+      .md-nav__list
+      .md-nav__item.md-nav__item--active.md-nav__item--nested
+      label {
+      color: @accent;
+    }
+
+    .md-nav__link:is(:focus, :hover) {
+      color: @accent;
+    }
+
+    fieldset,
+    .home-search,
+    .subheader {
+      border-color: @surface0;
+    }
+
+    #labstabs .tab,
+    #labstabs .labstabs label {
+      border-color: @surface1 !important;
+    }
+
+    footer .ds-site-footer-funders-label {
+      color: @text;
+    }
+
+    .ds-announcement-close {
+      color: @text;
+      background-color: transparent;
+      border-color: @surface1;
+    }
+
+    .ltx_text[style*="#FF0000" i] {
+      --text-color: @red !important;
+    }
+
+    .ltx_page_main .infobox,
+    .ltx_page_main .infobox * {
+      color: @subtext1 !important;
+    }
+    .ltx_rule {
+      --border-color: @overlay1;
+    }
+
+    /* arxiv sets input colors so override with important */
+    .input {
+      background-color: @base !important;
+      color: @text !important;
+      border-color: @surface1 !important;
+    }
+    .ltx_tabular th,
+    .ltx_tabular td {
+      border-color: @overlay1;
+    }
+    .MathJax_Preview {
+      color: @subtext0;
+    }
+    /* display equations are tables or divs and must share one background */
+    .ltx_equation,
+    .ltx_eqn_table,
+    .ltx_equationgroup {
+      background-color: @mantle;
+    }
+    /* blog hero band and post rules use arxiv blue and yellow */
+    .arxiv-intro-band {
+      background-color: @mantle;
+    }
+    /* blog post rules are arxiv yellow with a higher specificity rule */
+    .wp-block-post {
+      border-color: @yellow !important;
+    }
+    /* blog nav hover is arxiv light blue with dark text */
+    .wp-block-navigation-item__content:hover,
+    .wp-block-navigation-item__content:focus-visible {
+      background-color: @surface0 !important;
+      color: @accent !important;
+    }
+    /* blog header buttons turn arxiv light blue on hover and focus */
+    .arxiv-theme-toggle button:hover,
+    .arxiv-theme-toggle button:focus-visible,
+    header button:hover,
+    header button:focus-visible,
+    .wp-block-search__button:hover,
+    .wp-block-search__button:focus-visible {
+      background-color: @surface1 !important;
+      color: @accent !important;
+    }
+    /* blog search input focus is arxiv light blue */
+    input[type="search"]:focus {
+      border-color: @accent !important;
+      outline-color: @accent !important;
+      box-shadow: 0 0 0 2px fade(@accent, 25%) !important;
+    }
+    /* arxiv hover on block buttons is warm brown with a warm grey border */
+    .wp-block-button__link {
+      border-color: @surface2 !important;
+    }
+    .wp-block-button__link:hover,
+    .wp-block-button__link:focus-visible {
+      background-color: @surface1 !important;
+      border-color: @overlay1 !important;
+      color: @accent !important;
+    }
+    /* labs mascot flask is arxiv bright yellow */
+    #labstabs svg path[fill="#fc0"] {
+      fill: @yellow;
+    }
+    /* blog share icons turn arxiv brown on hover */
+    .arxiv-rail-share a:hover,
+    .arxiv-copy-link:hover {
+      background-color: @surface0 !important;
+      color: @accent !important;
+    }
+    .ds-btn-secondary {
+      background-image: none;
+      background-color: @surface0;
+      color: @text;
+    }
+
+    /* governance org chart is drawn with its own svg palette */
+    svg.org-svg {
+      .org-svg__container {
+        fill: @mantle;
+      }
+      .org-svg__container-border {
+        stroke: @surface2;
+      }
+      .org-svg__line {
+        stroke: @overlay1;
+      }
+      .org-svg__grad-blue-0 {
+        stop-color: @blue;
+      }
+      .org-svg__grad-blue-1 {
+        stop-color: @sapphire;
+      }
+      .org-svg__grad-councils-0 {
+        stop-color: @surface0;
+      }
+      .org-svg__grad-councils-1 {
+        stop-color: @surface1;
+      }
+      .org-svg__node {
+        stroke: @lavender;
+      }
+      .org-svg__node--board {
+        fill: @blue;
+      }
+      .org-svg__node--council {
+        fill: @surface0;
+        stroke: @overlay1;
+      }
+      /* labels on the blue nodes use dark shades since white reads poorly on blue */
+      .org-svg__label {
+        fill: @crust;
+      }
+      .org-svg__label--role {
+        fill: @surface1;
+      }
+      .org-svg__node--council + .org-svg__label {
+        fill: @text;
+      }
+    }
+
+    /* taxonomy descriptions are black by default */
+    #category_taxonomy_list p {
+      color: @subtext1;
+    }
+    /* arxiv paints the orcid icon green inline */
+    .ltx_orcidlogo > path {
+      fill: @green !important;
+    }
+    .ltx_document a {
+      color: @accent;
+      text-decoration-color: @accent;
+    }
+    .md-nav__link {
+      color: @text;
+    }
+    .md-ellipsis {
+      color: inherit;
+    }
+    label.md-nav__title,
+    .md-search-result__meta {
+      color: @subtext0;
+    }
+    .md-search-result__meta {
+      background-color: @surface0;
+    }
+    /* arxiv sets the panel background through a variable on a more specific selector */
+    .md-search {
+      --md-default-bg-color: @base;
+    }
+    .md-search__form {
+      background-color: @surface0;
+    }
+    .md-search-result mark {
+      color: @accent;
+    }
+    .md-search-result__more summary div {
+      color: @accent;
+    }
+    .md-dialog {
+      background-color: @surface0;
+      color: @text;
+    }
+    a.md-skip {
+      background-color: @mantle;
+      color: @text !important;
+    }
+    ol.color-blocks > li {
+      background-color: @mantle !important;
+      border-color: @blue !important;
+    }
+
+    /* design system header reads these variables for hover and focus */
+    .ds-site-header {
+      --ds-hdr-hover: @surface0;
+      --ds-hdr-ring: @accent;
+      --ds-hdr-divider: @surface1;
+    }
+
+    .ds-site-header-subsite {
+      color: @subtext1;
+      border-color: @surface1;
+    }
+
+    .ds-skip-link {
+      background-color: @mantle;
+      color: @text !important;
+    }
+
+    /* stats chart sits on a light panel */
+    #chart_content {
+      background-color: @base;
+      color: @text;
+
+      svg text {
+        fill: @text;
+      }
+    }
+
+    /* selected stats tab is white by default */
+    .tabs.is-boxed li.is-active a {
+      background-color: @accent;
+      border-color: @accent;
+      color: @base;
+    }
+
+    /* search overlay panel is white by default */
+    .ds-search-overlay {
+      background-color: fade(@crust, 55%);
+    }
+    .ds-search-overlay-panel {
+      background-color: @base;
+      color: @text;
+
+      a {
+        color: @accent;
+      }
+    }
+    .ds-search-overlay-panel .ds-input {
+      background-color: @mantle;
+      color: @text;
+      border-color: @surface1;
+
+      &:focus {
+        border-color: @accent;
+        outline-color: @accent;
+      }
+    }
+
+    .wp-block-navigation-item__label,
+    .arxiv-byline-author,
+    .arxiv-byline-sep,
+    sup.arxiv-ordinal,
+    time,
+    .sd-title,
+    .arxiv-rail-heading,
+    .arxiv-related-heading,
+    .arxiv-related-title,
+    .arxiv-related-date,
+    .wp-block-comments-title,
+    .wp-block-comment-author-name,
+    .comment-reply-title,
+    .post-navigation-link__label,
+    .wp-block-post-excerpt__excerpt,
+    .page-numbers.current,
+    .loading {
+      color: @text;
+    }
+    .arxiv-lozenge,
+    .comment-reply-link {
+      background-color: @surface0;
+      color: @accent !important;
+    }
+    [class*="wp-block"] p {
+      color: @text;
+    }
+    .wp-block-button__link,
+    .wp-block-search__button,
+    header button {
+      background-color: @surface0;
+      color: @text;
+    }
+
+    blockquote {
+      background-color: @mantle;
+      color: @text;
+    }
+    table {
+      background-color: @mantle;
+      color: @text;
+    }
+
+    .column.guide {
+      background-color: @mantle;
+      color: @text;
+
+      h2,
+      h3,
+      h4,
+      p,
+      span {
+        color: @text;
+      }
+    }
+
+    .button-large {
+      background-color: @surface0;
+      color: @text;
+    }
+
+    #footer {
+      background-color: @mantle;
+      color: @text;
+    }
+
+    span[style*="grey"] {
+      color: @subtext0 !important;
+    }
+  }
+}
