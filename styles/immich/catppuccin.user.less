@@ -1,0 +1,83 @@
+/* ==UserStyle==
+@name Immich Catppuccin
+@namespace github.com/catppuccin/userstyles/styles/immich
+@homepageURL https://github.com/catppuccin/userstyles/tree/main/styles/immich
+@version 2024.12.01
+@updateURL https://github.com/catppuccin/userstyles/raw/main/styles/immich/catppuccin.user.less
+@supportURL https://github.com/catppuccin/userstyles/issues?q=is%3Aopen+is%3Aissue+label%3Aimmich
+@description Soothing pastel theme for Immich
+@author Catppuccin
+@license MIT
+
+@preprocessor less
+@var select lightFlavor "Light Flavor" ["latte:Latte*", "frappe:Frappé", "macchiato:Macchiato", "mocha:Mocha"]
+@var select darkFlavor "Dark Flavor" ["latte:Latte", "frappe:Frappé", "macchiato:Macchiato", "mocha:Mocha*"]
+@var select accentColor "Accent" ["rosewater:Rosewater", "flamingo:Flamingo", "pink:Pink", "mauve:Mauve*", "red:Red", "maroon:Maroon", "peach:Peach", "yellow:Yellow", "green:Green", "teal:Teal", "blue:Blue", "sapphire:Sapphire", "sky:Sky", "lavender:Lavender", "subtext0:Gray"]
+
+@var text urls "URL(s) for Immich" "immich\.example\.com,localhost\:2283"
+==/UserStyle== */
+
+@import "https://userstyles.catppuccin.com/lib/std/v1.less";
+
+@-moz-document regexp(
+    replace(replace(%("https?://(%s)/.*", @urls), ",", "|", "g"), " ", "", "g")
+  ) {
+  @import url("https://cdn.jsdelivr.net/gh/Roden69/immich@main/themes/variables.css");
+
+  :root {
+    @media (prefers-color-scheme: light) {
+      #catppuccin(@lightFlavor);
+    }
+    @media (prefers-color-scheme: dark) {
+      #catppuccin(@darkFlavor);
+    }
+  }
+
+  /* Immich also forces dark theme via .dark class */
+  :root.dark {
+    #catppuccin(@darkFlavor);
+  }
+
+  #catppuccin(@flavor) {
+    #lib.palette();
+    #lib.defaults();
+    #lib.css-variables();
+
+    --ctp-accent: @accent;
+    --ctp-accent-rgb: e(
+      %("%d %d %d", red(@accent), green(@accent), blue(@accent))
+    );
+    --ctp-base-rgb: e(%("%d %d %d", red(@base), green(@base), blue(@base)));
+    --ctp-text-rgb: e(%("%d %d %d", red(@text), green(@text), blue(@text)));
+    --ctp-surface0-rgb: e(
+      %("%d %d %d", red(@surface0), green(@surface0), blue(@surface0))
+    );
+
+    & when (@flavor = latte) {
+      --ctp-neutral-50: @base;
+      --ctp-neutral-100: @mantle;
+      --ctp-neutral-200: @crust;
+      --ctp-neutral-300: @surface0;
+      --ctp-neutral-400: @surface1;
+      --ctp-neutral-500: @surface2;
+      --ctp-neutral-600: @overlay0;
+      --ctp-neutral-700: @overlay1;
+      --ctp-neutral-800: @overlay2;
+      --ctp-neutral-900: @subtext0;
+      --ctp-neutral-950: @subtext1;
+    }
+    & when not(@flavor = latte) {
+      --ctp-neutral-50: @text;
+      --ctp-neutral-100: @subtext1;
+      --ctp-neutral-200: @subtext0;
+      --ctp-neutral-300: @overlay2;
+      --ctp-neutral-400: @overlay1;
+      --ctp-neutral-500: @overlay0;
+      --ctp-neutral-600: @surface2;
+      --ctp-neutral-700: @surface1;
+      --ctp-neutral-800: @surface0;
+      --ctp-neutral-900: @base;
+      --ctp-neutral-950: @crust;
+    }
+  }
+}
