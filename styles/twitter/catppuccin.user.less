@@ -34,6 +34,13 @@
     #lib.palette();
     #lib.defaults();
 
+    // The page canvas is painted from the root element, and x.com sets it to a
+    // hardcoded black that `body` cannot cover, so the gutters either side of
+    // the timeline stay black on wide viewports. This has to be a declaration
+    // on the mixin's own level: the mixin is called from inside `:root`, so a
+    // nested `html` selector would compile to `:root html`, which never matches.
+    background-color: @base !important;
+
     body.LightsOut {
       --border-color: @surface0;
       --color: @overlay1;
@@ -85,7 +92,6 @@
       }
     }
 
-    html,
     body,
     .PageContainer,
     #placeholder {
