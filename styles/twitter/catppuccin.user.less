@@ -34,6 +34,24 @@
     #lib.palette();
     #lib.defaults();
 
+    // x.com is rolling out a rewritten front-end that drops the `r-*` atomic
+    // classes and `data-testid` hooks the rest of this style targets, and
+    // colours itself from a `--x-*` design-token layer instead. Remapping the
+    // opaque background tokens themes that build; see #2393.
+    //
+    // Declared at the mixin's own level, so they land on `:root`, and with
+    // `!important` because x.com declares them on `:root[data-theme="dark"]`,
+    // which outranks a plain `:root`.
+    //
+    // The alpha-based tokens (`--x-bg-quaternary`, `--x-bg-inputs` and every
+    // `--x-border-*`) are rgba overlays that already adapt to whatever is
+    // behind them, so they are deliberately left alone.
+    --x-bg-primary: @base !important;
+    --x-bg-secondary: @surface0 !important;
+    --x-bg-tertiary: @surface1 !important;
+    --x-bg-sheets: @surface0 !important;
+    --x-bg-modal: @surface0 !important;
+
     body.LightsOut {
       --border-color: @surface0;
       --color: @overlay1;
