@@ -15,8 +15,6 @@
 @var select accentColor "Accent" ["rosewater:Rosewater", "flamingo:Flamingo", "pink:Pink", "mauve:Mauve*", "red:Red", "maroon:Maroon", "peach:Peach", "yellow:Yellow", "green:Green", "teal:Teal", "blue:Blue", "sapphire:Sapphire", "sky:Sky", "lavender:Lavender", "subtext0:Gray"]
 ==/UserStyle== */
 
-/* A plain CSS version of this theme, for Tangled's own theme editor, is kept in pure-css/. */
-
 @import "https://userstyles.catppuccin.com/lib/std/v1.less";
 
 @-moz-document domain("tangled.org") {
@@ -41,89 +39,6 @@
   #catppuccin(@flavor) {
     #lib.palette();
     #lib.defaults();
-
-    /* `#lib.defaults()` forces subtext0, which is too faint for placeholder text on Latte. */
-    input,
-    textarea {
-      &::placeholder {
-        color: var(--ctp-role-placeholder) !important;
-      }
-    }
-
-    /* Role aliases. They are custom properties rather than Less variables so
-       that the rules at the bottom, which sit outside the flavor-specific
-       blocks, can read flavor-dependent values. Their own prefix keeps them
-       out of Tangled's --color-* namespace. */
-
-    /* surfaces */
-    --ctp-role-bg: if(@flavor = latte, @mantle, @crust); /* page plane; cards sit above it */
-    --ctp-role-surface: @base; /* cards, panels, fields */
-    --ctp-role-surface-subtle: if(@flavor = latte, @mantle, @surface0); /* one step off the card */
-    --ctp-role-surface-inset: if(@flavor = latte, @crust, @surface0); /* wells, inputs */
-    --ctp-role-surface-muted: if(@flavor = latte, @surface0, @surface1); /* hover fills, skeletons */
-    --ctp-role-surface-strong: if(@flavor = latte, @surface1, @surface2); /* strongest neutral fill */
-    --ctp-role-surface-highlight: color-mix(in oklab, @lavender if(@flavor = latte, 18%, 22%), @base); /* search hits, selected rows */
-    --ctp-role-surface-nav: if(@flavor = latte, @mantle, @crust); /* navbar and footer frame */
-    --ctp-role-surface-nav-item: @base; /* active nav pill */
-
-    /* text */
-    --ctp-role-text: @text; /* body copy */
-    --ctp-role-muted: @subtext1; /* metadata */
-    --ctp-role-subtle: if(@flavor = latte, color-mix(in oklab, @subtext0 60%, @subtext1), @subtext0); /* labels, timestamps; subtext0 is too faint on Latte */
-    --ctp-role-placeholder: if(@flavor = latte, @subtext1, @subtext0); /* placeholder text; subtext0 is too faint on Latte */
-    --ctp-role-disabled: @overlay0; /* disabled text */
-    --ctp-role-text-highlight: if(@flavor = latte, @blue, @lavender); /* on --ctp-role-surface-highlight */
-    --ctp-role-inverse-bg: @text; /* tooltips, popovers */
-    --ctp-role-inverse-text: @base;
-    --ctp-role-inverse-border: @subtext0;
-    --ctp-role-on-accent: @base; /* text on any saturated fill */
-    --ctp-role-extreme-light: if(@flavor = latte, @base, @text); /* Tailwind's white */
-    --ctp-role-extreme-dark: if(@flavor = latte, @text, @crust); /* Tailwind's black */
-
-    /* accents */
-    --ctp-role-accent: @accent; /* primary buttons, tags */
-    --ctp-role-accent-hover: color-mix(in oklab, @accent 82%, @text);
-    --ctp-role-accent-strong: @accent;
-    --ctp-role-focus: @lavender; /* focus rings */
-    --ctp-role-link: @text; /* links inherit body copy */
-    --ctp-role-link-hover: @blue;
-
-    /* status */
-    --ctp-role-success: @green;
-    --ctp-role-success-hover: @teal;
-    --ctp-role-success-strong: if(@flavor = latte, @teal, @green);
-    --ctp-role-danger: @red;
-    --ctp-role-danger-hover: @maroon;
-    --ctp-role-danger-strong: @maroon;
-    --ctp-role-warning: @yellow;
-    --ctp-role-warning-strong: @peach;
-
-    /* lines */
-    --ctp-role-border: @surface1; /* default 1px borders */
-    --ctp-role-border-subtle: @surface0; /* dividers */
-    --ctp-role-border-strong: @surface2; /* active outlines */
-    --ctp-role-border-range: color-mix(in oklab, @lavender if(@flavor = latte, 40%, 45%), @base); /* slider track */
-
-    /* tints */
-    --ctp-role-tint-info: color-mix(in oklab, @blue if(@flavor = latte, 12%, 20%), @base); /* info banner surface */
-    --ctp-role-tint-info-hover: color-mix(in oklab, @blue if(@flavor = latte, 22%, 28%), @base);
-    --ctp-role-tint-success: color-mix(in oklab, @green if(@flavor = latte, 15%, 18%), @base); /* merged/approved badges */
-    --ctp-role-tint-success-hover: color-mix(in oklab, @green if(@flavor = latte, 25%, 26%), @base);
-    --ctp-role-tint-danger: color-mix(in oklab, @red if(@flavor = latte, 15%, 18%), @base); /* errors, closed, deleted */
-    --ctp-role-tint-danger-hover: color-mix(in oklab, @red if(@flavor = latte, 25%, 26%), @base);
-    --ctp-role-tint-warning: color-mix(in oklab, @yellow if(@flavor = latte, 15%, 18%), @base);
-    --ctp-role-tint-warning-hover: color-mix(in oklab, @yellow if(@flavor = latte, 25%, 26%), @base);
-
-    /* shadows, code */
-    --ctp-role-shadow-strong: color-mix(in srgb, @crust if(@flavor = latte, 35%, 65%), transparent); /* drop shadows */
-    --ctp-role-shadow-subtle: color-mix(in srgb, @crust if(@flavor = latte, 15%, 45%), transparent);
-    --ctp-role-shadow-edge: @crust; /* inset hairlines */
-    --ctp-role-shadow-soft: @mantle;
-    --ctp-role-code-bg: if(@flavor = latte, @crust, @mantle); /* code blocks */
-    --ctp-role-code-text: @text;
-    --ctp-role-syntax-dim: if(@flavor = latte, @overlay1, @overlay2); /* comments */
-
-    /* Tangled tokens */
 
     /* backgrounds */
     --color-background-canvas: var(--ctp-role-bg);
