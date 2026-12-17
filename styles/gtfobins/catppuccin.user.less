@@ -1,0 +1,130 @@
+/* ==UserStyle==
+@name GTFOBins Catppuccin
+@namespace github.com/catppuccin/userstyles/styles/gtfobins
+@homepageURL https://github.com/catppuccin/userstyles/tree/main/styles/gtfobins
+@version 2000.01.01
+@updateURL https://github.com/catppuccin/userstyles/raw/main/styles/gtfobins/catppuccin.user.less
+@supportURL https://github.com/catppuccin/userstyles/issues?q=is%3Aopen+is%3Aissue+label%3Agtfobins
+@description Soothing pastel theme for GTFOBins
+@author Catppuccin
+@license MIT
+
+@preprocessor less
+@var select lightFlavor "Light Flavor" ["latte:Latte*", "frappe:Frappé", "macchiato:Macchiato", "mocha:Mocha"]
+@var select darkFlavor "Dark Flavor" ["latte:Latte", "frappe:Frappé", "macchiato:Macchiato", "mocha:Mocha*"]
+@var select accentColor "Accent" ["rosewater:Rosewater", "flamingo:Flamingo", "pink:Pink", "mauve:Mauve*", "red:Red", "maroon:Maroon", "peach:Peach", "yellow:Yellow", "green:Green", "teal:Teal", "blue:Blue", "sapphire:Sapphire", "sky:Sky", "lavender:Lavender", "subtext0:Gray"]
+==/UserStyle== */
+
+@import "https://userstyles.catppuccin.com/lib/std/v1.less";
+
+@-moz-document domain("gtfobins.org") {
+  :root[data-theme="light"] {
+    #catppuccin(@lightFlavor);
+  }
+
+  :root[data-theme="dark"] {
+    #catppuccin(@darkFlavor);
+  }
+
+  #catppuccin(@flavor) {
+    #lib.palette();
+    #lib.defaults();
+
+    --foreground: @text;
+    --background: @base;
+    --faint: @overlay1;
+    --lighter: @mantle;
+    --marked: fade(@accent, 20%);
+    --hover: @accent;
+
+    ::selection {
+      color: @text;
+    }
+
+    /* Links */
+    a:link,
+    a:visited,
+    .accent {
+      color: @accent;
+    }
+
+    a:hover,
+    a:hover > *:not(svg) {
+      color: @text;
+    }
+
+    /* Code */
+    code {
+      color: @text;
+    }
+
+    pre button {
+      color: @subtext1;
+
+      &:hover {
+        color: @text;
+      }
+
+      &:active {
+        color: @accent;
+      }
+    }
+
+    /* Search */
+    fieldset legend {
+      color: @accent;
+    }
+
+    #search-toolbox fieldset {
+      border-color: @accent;
+    }
+
+    #search-toolbox .search-filters a {
+      background: @base;
+    }
+
+    #gtfobin-table tbody tr:hover a {
+      color: @text;
+    }
+
+    /* Tags */
+    .tag-list li a {
+      border-color: @accent;
+
+      &:link,
+      &:visited {
+        color: @accent;
+      }
+
+      &:hover {
+        color: @text;
+        border-color: @text;
+      }
+    }
+
+    .tag-list li.match a {
+      color: @text;
+    }
+
+    /* Binary pages */
+    h2:target,
+    h3:target,
+    h4:target,
+    h5:target {
+      border-color: @accent;
+    }
+
+    .contexts input[type="radio"]:checked + label {
+      color: @accent;
+    }
+
+    .logo {
+      @svg: escape(
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400"><path fill="@{text}" d="M0 0h400v400H0z"/><path fill="@{base}" d="M27 27h106v40h27V27h80v40h27V27h106v346H267v-40h-27v40h-80v-40h-27v40H27z"/><path fill="@{accent}" fill-rule="evenodd" d="M127 80h40v47h66V80h40v47h47v40h-47v66h47v40h-47v47h-40v-47h-66v47h-40v-47H80v-40h47v-66H80v-40h47zm40 87v66h66v-66z"/></svg>'
+      );
+      content: url("data:image/svg+xml,@{svg}");
+      background-color: @text;
+      border-color: @text;
+    }
+  }
+}
