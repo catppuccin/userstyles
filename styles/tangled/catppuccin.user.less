@@ -1,0 +1,252 @@
+/* ==UserStyle==
+@name Tangled Catppuccin
+@namespace github.com/catppuccin/userstyles/styles/tangled
+@homepageURL https://github.com/catppuccin/userstyles/tree/main/styles/tangled
+@version 2000.01.01
+@updateURL https://github.com/catppuccin/userstyles/raw/main/styles/tangled/catppuccin.user.less
+@supportURL https://github.com/catppuccin/userstyles/issues?q=is%3Aopen+is%3Aissue+label%3Atangled
+@description Soothing pastel theme for Tangled
+@author Catppuccin
+@license MIT
+
+@preprocessor less
+@var select lightFlavor "Light Flavor" ["latte:Latte*", "frappe:Frappé", "macchiato:Macchiato", "mocha:Mocha"]
+@var select darkFlavor "Dark Flavor" ["latte:Latte", "frappe:Frappé", "macchiato:Macchiato", "mocha:Mocha*"]
+@var select accentColor "Accent" ["rosewater:Rosewater", "flamingo:Flamingo", "pink:Pink", "mauve:Mauve*", "red:Red", "maroon:Maroon", "peach:Peach", "yellow:Yellow", "green:Green", "teal:Teal", "blue:Blue", "sapphire:Sapphire", "sky:Sky", "lavender:Lavender", "subtext0:Gray"]
+==/UserStyle== */
+
+@import "https://userstyles.catppuccin.com/lib/std/v1.less";
+
+@-moz-document domain("tangled.org") {
+  /* Tangled follows the system theme unless one is pinned through data-theme. */
+  :root:not([data-theme="light"]):not([data-theme="dark"]) {
+    @media (prefers-color-scheme: light) {
+      #catppuccin(@lightFlavor);
+    }
+    @media (prefers-color-scheme: dark) {
+      #catppuccin(@darkFlavor);
+    }
+  }
+
+  :root[data-theme="light"] {
+    #catppuccin(@lightFlavor);
+  }
+
+  :root[data-theme="dark"] {
+    #catppuccin(@darkFlavor);
+  }
+
+  #catppuccin(@flavor) {
+    #lib.palette();
+    #lib.defaults();
+
+    /* backgrounds */
+    --color-background-canvas: if(@flavor = latte, @mantle, @crust);
+    --color-background-default: @base;
+    --color-background-subtle: if(@flavor = latte, @mantle, @surface0);
+    --color-background-inset: if(@flavor = latte, @crust, @surface0);
+    --color-background-muted: if(@flavor = latte, @surface0, @surface1);
+    --color-background-strong: if(@flavor = latte, @surface1, @surface2);
+    --color-background-highlight: color-mix(in oklab, @lavender if(@flavor = latte, 18%, 22%), @base);
+    --color-background-emphasis: @text; /* inverse fill */
+    --color-background-navigation-frame: if(@flavor = latte, @mantle, @crust);
+    --color-background-navigation-item: @base;
+    --color-background-info-subtle: color-mix(in oklab, @blue if(@flavor = latte, 12%, 20%), @base);
+    --color-background-info-subtle-hover: color-mix(in oklab, @blue if(@flavor = latte, 22%, 28%), @base);
+    --color-background-info-emphasis: @accent;
+    --color-background-info-emphasis-hover: color-mix(in oklab, @accent 82%, @text);
+    --color-background-success-subtle: color-mix(in oklab, @green if(@flavor = latte, 15%, 18%), @base);
+    --color-background-success-subtle-hover: color-mix(in oklab, @green if(@flavor = latte, 25%, 26%), @base);
+    --color-background-success-emphasis: @green;
+    --color-background-success-emphasis-hover: @teal;
+    --color-background-danger-subtle: color-mix(in oklab, @red if(@flavor = latte, 15%, 18%), @base);
+    --color-background-danger-subtle-hover: color-mix(in oklab, @red if(@flavor = latte, 25%, 26%), @base);
+    --color-background-danger-emphasis: @red;
+    --color-background-danger-emphasis-hover: @maroon;
+    --color-background-destructive: @red;
+    --color-background-warning-subtle: color-mix(in oklab, @yellow if(@flavor = latte, 15%, 18%), @base);
+    --color-background-warning-subtle-hover: color-mix(in oklab, @yellow if(@flavor = latte, 25%, 26%), @base);
+    --color-background-warning-emphasis: @yellow;
+
+    /* foregrounds */
+    --color-foreground-default: @text;
+    --color-foreground-muted: @subtext1;
+    --color-foreground-subtle: if(@flavor = latte, color-mix(in oklab, @subtext0 60%, @subtext1), @subtext0); /* subtext0 alone is too faint on Latte */
+    --color-foreground-placeholder: if(@flavor = latte, @subtext1, @subtext0); /* subtext0 is too faint on Latte */
+    --color-foreground-disabled: @overlay0;
+    --color-foreground-on-emphasis: @base;
+    --color-foreground-on-info-emphasis: @base; /* used by Tangled, never defined by it */
+    --color-foreground-on-success-emphasis: @base;
+    --color-foreground-on-destructive: @base;
+    --color-foreground-inverted: @base; /* text on inverse fill */
+    --color-foreground-highlight: if(@flavor = latte, @blue, @lavender);
+    --color-foreground-success: @green;
+    --color-foreground-success-strong: if(@flavor = latte, @teal, @green);
+    --color-foreground-success-disabled: color-mix(in oklab, @green 50%, transparent);
+    --color-foreground-danger: @red;
+    --color-foreground-danger-strong: @maroon;
+    --color-foreground-danger-subtle: @red;
+    --color-foreground-danger-disabled: color-mix(in oklab, @red 45%, transparent);
+    --color-foreground-warning: @yellow;
+    --color-foreground-warning-strong: @peach;
+    --color-foreground-warning-disabled: color-mix(in oklab, @yellow 45%, transparent);
+    --color-foreground-info: @accent;
+    --color-foreground-info-strong: @accent;
+    --color-foreground-link-default: @text;
+    --color-foreground-link-hover: @blue;
+    --color-foreground-link-disabled: @overlay0;
+    --color-foreground-link-danger: @red;
+    --color-foreground-link-danger-hover: @maroon;
+    --color-foreground-link-success: @green;
+    --color-foreground-link-success-hover: @teal;
+    --color-foreground-link-warning: @yellow;
+    --color-foreground-link-warning-hover: @peach;
+    --color-foreground-link-info: @accent;
+    --color-foreground-link-info-hover: color-mix(in oklab, @accent 82%, @text);
+    --color-foreground-created-commit: @teal; /* commit graph */
+    --color-foreground-target-branch: @teal; /* PR target branch */
+    --color-foreground-pull-branch: @mauve; /* PR source branch */
+
+    /* borders */
+    --color-border-default: @surface1;
+    --color-border-subtle: @surface0;
+    --color-border-strong: @surface2;
+    --color-border-disabled: @surface0;
+    --color-border-focus: @lavender;
+    --color-border-focus-success: @green;
+    --color-border-focus-danger: @red;
+    --color-border-success: @green;
+    --color-border-warning: @yellow;
+    --color-border-danger: @red;
+    --color-border-danger-subtle: @maroon;
+    --color-border-range: color-mix(in oklab, @lavender if(@flavor = latte, 40%, 45%), @base);
+    --color-border-navigation-item-active: @surface1;
+
+    /* shadows, inverse, alpha, drawing */
+    --color-shadow-inner-strong: @crust;
+    --color-shadow-inner-strong-hover: @base;
+    --color-shadow-inner-subtle: @mantle;
+    --color-shadow-ambient-strong: color-mix(in srgb, @crust if(@flavor = latte, 35%, 65%), transparent);
+    --color-shadow-ambient-subtle: color-mix(in srgb, @crust if(@flavor = latte, 15%, 45%), transparent);
+    --color-shadow-ring: @surface1; /* alias of border-default */
+    --color-inverse-background: @text;
+    --color-inverse-foreground: @base;
+    --color-inverse-border: @subtext0;
+    --color-inverse-shadow-inner: @crust;
+    --color-alpha-dark-5: color-mix(in srgb, @text 5%, transparent);
+    --color-alpha-dark-10: color-mix(in srgb, @text 10%, transparent);
+    --color-alpha-dark-20: color-mix(in srgb, @text 20%, transparent);
+    --color-alpha-dark-45: color-mix(in srgb, @text 45%, transparent);
+    --color-drawing-accent: @accent;
+    --color-drawing-accent-recess: color-mix(in oklab, var(--color-drawing-accent), black 14%);
+    --color-drawing-accent-edge: color-mix(in oklab, var(--color-drawing-accent), black 38%);
+
+    /* ANSI (terminal, logs) */
+    --color-ansi-black: @subtext0;
+    --color-ansi-red: @red;
+    --color-ansi-green: @green;
+    --color-ansi-yellow: @yellow;
+    --color-ansi-blue: @blue;
+    --color-ansi-magenta: @mauve;
+    --color-ansi-cyan: @teal;
+    --color-ansi-white: @text;
+    --color-ansi-bright-black: @overlay1;
+    --color-ansi-bright-red: @pink;
+    --color-ansi-bright-green: @green;
+    --color-ansi-bright-yellow: @peach;
+    --color-ansi-bright-blue: @sapphire;
+    --color-ansi-bright-magenta: @rosewater;
+    --color-ansi-bright-cyan: @sky;
+    --color-ansi-bright-white: @flamingo;
+
+    /* syntax (Catppuccin style guide roles) */
+    --color-syntax-foreground: @text;
+    --color-syntax-comment: @overlay2;
+    --color-syntax-string: @green;
+    --color-syntax-keyword: @mauve;
+    --color-syntax-function: @blue;
+    --color-syntax-constant: @peach;
+    --color-syntax-parameter: @maroon;
+    --color-syntax-punctuation: @overlay2;
+    --color-syntax-link: @blue;
+    --color-syntax-inserted: @green;
+    --color-syntax-deleted: @red;
+    --color-syntax-changed: @yellow;
+
+    /* Tailwind scale steps used by status surfaces */
+    --color-red-100: color-mix(in oklab, @red 12%, @base);
+    --color-red-200: color-mix(in oklab, @red 18%, @base);
+    --color-red-400: @red;
+    --color-red-600: @red;
+    --color-red-700: @maroon;
+    --color-red-800: @maroon;
+    --color-red-900: color-mix(in oklab, @red 25%, @base);
+    --color-green-100: color-mix(in oklab, @green 12%, @base);
+    --color-green-200: color-mix(in oklab, @green 18%, @base);
+    --color-green-400: @green;
+    --color-green-500: @green;
+    --color-green-600: @teal;
+    --color-green-800: @teal;
+    --color-green-900: color-mix(in oklab, @green 25%, @base);
+    --color-teal-200: color-mix(in oklab, @teal 15%, @base);
+    --color-teal-300: @teal;
+    --color-teal-600: @teal;
+    --color-teal-700: @sapphire;
+    --color-blue-500: @blue;
+    --color-indigo-400: @lavender;
+    --color-indigo-600: @blue;
+    --color-violet-300: @mauve;
+    --color-violet-600: @mauve;
+    --color-purple-500: @mauve;
+    --color-rose-400: @maroon;
+    --color-rose-600: @red;
+    --color-gray-900: @crust;
+    --color-black: if(@flavor = latte, @text, @crust); /* scrims */
+    --color-white: if(@flavor = latte, @base, @text); /* lightest available pane/text */
+
+    /* Page */
+    body {
+      background-color: if(@flavor = latte, @mantle, @crust);
+      color: @text;
+    }
+
+    /* Buttons: primary and destructive buttons carry their role in the class
+       list, so each keeps its meaning (primary uses the accent, destructive
+       uses danger). Only the gradient, which Tangled mixes with black, is
+       replaced by a flat fill of that same role. */
+    .tngl-button[class*="--btn-brand"] {
+      background-image: none;
+      background-color: var(--btn-brand);
+      color: @base;
+    }
+
+    .tngl-button[class*="--btn-brand"]:is(:hover, [aria-expanded="true"]) {
+      background-color: color-mix(in oklab, var(--btn-brand) 88%, @text);
+    }
+
+    /* Cards */
+    .tngl-card {
+      background-color: @base;
+      border-color: @surface1;
+    }
+
+    /* Code blocks and inline code */
+    pre,
+    pre code,
+    :not(pre) > code {
+      background-color: if(@flavor = latte, @crust, @mantle);
+      color: @text;
+    }
+
+    /* Rules and table borders */
+    hr {
+      border-color: @surface1;
+    }
+
+    table,
+    th,
+    td {
+      border-color: @surface1;
+    }
+  }
+}
