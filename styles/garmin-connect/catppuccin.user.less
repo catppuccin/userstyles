@@ -1,0 +1,252 @@
+/* ==UserStyle==
+@name Garmin Connect Catppuccin
+@namespace github.com/catppuccin/userstyles/styles/garmin-connect
+@homepageURL https://github.com/catppuccin/userstyles/tree/main/styles/garmin-connect
+@version 2000.01.01
+@updateURL https://github.com/catppuccin/userstyles/raw/main/styles/garmin-connect/catppuccin.user.less
+@supportURL https://github.com/catppuccin/userstyles/issues?q=is%3Aopen+is%3Aissue+label%3Agarmin-connect
+@description Soothing pastel theme for Garmin Connect
+@author Catppuccin
+@license MIT
+
+@preprocessor less
+@var select lightFlavor "Light Flavor" ["latte:Latte*", "frappe:Frappé", "macchiato:Macchiato", "mocha:Mocha"]
+@var select darkFlavor "Dark Flavor" ["latte:Latte", "frappe:Frappé", "macchiato:Macchiato", "mocha:Mocha*"]
+@var select accentColor "Accent" ["rosewater:Rosewater", "flamingo:Flamingo", "pink:Pink", "mauve:Mauve*", "red:Red", "maroon:Maroon", "peach:Peach", "yellow:Yellow", "green:Green", "teal:Teal", "blue:Blue", "sapphire:Sapphire", "sky:Sky", "lavender:Lavender", "subtext0:Gray"]
+==/UserStyle== */
+
+@import "https://userstyles.catppuccin.com/lib/std/v1.less";
+
+@-moz-document domain("connect.garmin.com") {
+  /* Garmin does not set a theme attribute on <html>, so follow the system theme.
+     Garmin's own tokens are declared on `:root:not([data-theme])` (0,2,0) and on
+     `.connect-container`; the repeated `:root` raises ours to (0,3,0) so we win. */
+  html:root:root:root,
+  .connect-container {
+    @media (prefers-color-scheme: light) {
+      #catppuccin(@lightFlavor);
+    }
+    @media (prefers-color-scheme: dark) {
+      #catppuccin(@darkFlavor);
+    }
+  }
+
+  #catppuccin(@flavor) {
+    #lib.palette();
+    #lib.defaults();
+
+    @on-accent: if((@flavor = latte), @base, @crust);
+    @press-mix: if((@flavor = latte), @text, @crust);
+    @accent-hover: mix(@accent, @text, 85%);
+    @accent-press: mix(@accent, @press-mix, 75%);
+
+    /* ---- surface ladder (see audit): Garmin light = white cards on #efefef gutter,
+       Garmin dark = black panel, lighter (#252525) cards/gutter. ---- */
+    @hero: if((@flavor = latte), @base, @mantle); /* main panel, header */
+    @gutter: if((@flavor = latte), @mantle, @base); /* .content backdrop */
+    @card: @hero; /* card == panel, set apart by border only (as in Garmin light) */
+    @pop: @base; /* popovers, map controls (surface-01) */
+    @raised: if((@flavor = latte), @mantle,
+      @surface0); /* surface-03, hover rows */
+    @sunken: if((@flavor = latte), @crust,
+      @surface0); /* fill-info/subtle, tag, tertiary hover */
+    @line: if((@flavor = latte), @crust, @surface1); /* card borders */
+    @rule: if((@flavor = latte), @surface1, @surface0); /* dividers */
+    @field-stroke: if((@flavor = latte), @overlay2, @overlay1);
+    @sidebar: if((@flavor = latte), @surface0, @crust);
+
+    --bg-hero: @hero;
+    --bg-background-default: @gutter;
+    --bg-background-void: @gutter;
+    --bg-surface-01: @pop;
+    --bg-surface-02: @hero; /* empty carousel slides, plain rows: no tint over the panel */
+    --bg-surface-03: @raised;
+    --bg-card: @card;
+    --bg-scrim: if((@flavor = latte), fade(@text, 25%), fade(@crust, 60%));
+
+    /* text */
+    --text-default: @text;
+    --text-secondary: @subtext0;
+    --text-warning: @red;
+    --text-success: if((@flavor = latte), darken(@green, 10%), @green);
+    --text-action: @accent;
+    --text-on-primary: @on-accent;
+
+    /* icon: monochrome UI chrome only */
+    --icon-default: @text;
+    --icon-secondary: @subtext0;
+    --icon-warning: @red;
+    --icon-success: if((@flavor = latte), darken(@green, 10%), @green);
+    --icon-action: @accent;
+    --icon-on-primary: @on-accent;
+
+    /* stroke */
+    --stroke-container: @line;
+    --stroke-divider: @rule;
+    --stroke-secondary: @field-stroke;
+    --stroke-selected: @text;
+    --stroke-warning: @red;
+    --stroke-success: if((@flavor = latte), darken(@green, 10%), @green);
+    --stroke-action: @accent;
+
+    /* data-viz: only the neutral (gray, surface-like) ones; everything else is
+       semantic chart/route/zone colour and stays Garmin's own */
+    --data-viz-neutral-primary: @text;
+    --data-viz-neutral-secondary: if((@flavor = latte), @surface2, @overlay0);
+
+    /* Garmin only switches to these on [data-theme="dark"], which we never get,
+       so declare its exact dark values (not Catppuccin ones) for dark flavors. */
+    & when not (@flavor = latte) {
+      --data-viz-success: #28b44e;
+      --data-viz-yellow-primary: #f5bf2a;
+      --data-viz-orange-primary: #ea670e;
+      --data-viz-green-primary: #0b963f;
+      --data-viz-purple-primary: #815af7;
+      --data-viz-green-secondary: #60d275;
+      --data-viz-purple-secondary: #aa8dfc;
+      --data-viz-violet-secondary: #ed79d5;
+      --data-viz-teal-secondary: #66d9e8;
+      --data-viz-red-secondary: #ff6f6f;
+      --data-viz-blue-secondary: #54a9fe;
+      --sc-hole-color-eagle: #1976d2;
+      --sc-hole-color-birdie: #3bc9db;
+      --sc-hole-color-par: #0b963f;
+      --sc-hole-color-bogey: #e4a700;
+      --sc-hole-color-double-bogey: #de5809;
+      --sc-hole-color-triple-bogey: #e02c2c;
+      --sc-hole-color-quadruple-bogey: #cc1dc1;
+      --sc-hole-color-quintuple-bogey: #815af7;
+      --accent-golf: #562b16;
+      --accent-on-golf: #f28046;
+    }
+
+    /* buttons */
+    --button-fill-primary: @accent;
+    --button-fill-primary-hover: @accent-hover;
+    --button-fill-primary-press: @accent-press;
+    --button-fill-secondary: @surface0;
+    --button-fill-secondary-hover: @surface1;
+    --button-fill-secondary-press: @surface2;
+    --button-fill-tertiary: transparent;
+    --button-fill-tertiary-hover: @sunken;
+    --button-fill-tertiary-press: @surface0;
+    --button-fill-warning-tertiary-press: @surface0;
+    --button-fill-elevated: @hero;
+    --button-fill-elevated-hover: @raised;
+    --button-fill-elevated-press: @sunken;
+    --button-fill-overlay: fade(@surface0, 75%);
+    --button-fill-overlay-hover: fade(@surface0, 90%);
+    --button-fill-overlay-press: @surface0;
+    --button-stroke-primary: @accent;
+    --button-stroke-secondary: @field-stroke;
+
+    /* fills */
+    --fill-primary: @accent;
+    --fill-info: @sunken;
+    --fill-success: if((@flavor = latte), mix(@green, @base, 35%), mix(@green, @base, 30%));
+    --fill-subtle: @sunken;
+    --fill-highlight: fade(@blue, if((@flavor = latte), 20%, 40%));
+    --fill-overlay: if((@flavor = latte), fade(@base, 60%), fade(@crust, 60%));
+
+    /* inputs, selection, toggles, sliders, menus */
+    --input-fill-input: @base;
+    --input-fill-input-hover: @base;
+    --input-fill-input-focus: @base;
+    --input-stroke-input: @field-stroke;
+    --input-stroke-input-hover: @subtext0;
+    --input-stroke-input-focus: @accent;
+    --selection-fill-selection-off: @hero;
+    --selection-fill-selection-off-hover: @raised;
+    --selection-fill-selection-off-press: @sunken;
+    --active-fill-active-off: @field-stroke;
+    --active-fill-active-on: @accent;
+    --toggle-toggle-off: @field-stroke;
+    --toggle-toggle-off-hover: @subtext0;
+    --toggle-toggle-on: @accent;
+    --toggle-toggle-on-hover: @accent-hover;
+    --slider-fill-active: @accent;
+    --slider-fill-active-tick-mark: if((@flavor = latte), @base, @mantle);
+    --slider-fill-inactive-track: @sunken;
+    --slider-fill-inactive-tick-mark: @field-stroke;
+    --menu-fill-menu-hover: @raised;
+
+    /* inverse surfaces (tooltips): light page -> dark tooltip and vice versa */
+    --inverse-bg-surface-02-inverse: @text;
+    --inverse-text-default-inverse: @base;
+    --inverse-text-action-inverse: if((@flavor = latte), @sky, mix(@blue, @crust, 50%));
+
+    /* Sidebar. Garmin colors it with raw palette tokens (--color-gray-*) or hard-coded
+       rgb() (#1a1a1a), so the semantic tokens above don't reach it. */
+    [class*="MainSidebar_sidebarOuterContainer"],
+    [class*="MainSidebarRestructured_sidebarOuterContainer"] {
+      --color-gray-black: if((@flavor = latte), @surface1, @surface0); /* group dividers */
+      --color-gray-70: @sidebar; /* background */
+      --color-gray-65: if((@flavor = latte), @surface1, @surface0); /* item hover */
+      --color-gray-60: if((@flavor = latte), @crust, @mantle); /* open item, shortcut cards */
+      --color-gray-55: @surface1; /* active child, beta label */
+      --color-gray-40: if((@flavor = latte), @subtext1, @overlay1); /* section headings */
+      --color-gray-15: @text;
+      --color-gray-white: @text;
+      --slider-fill-active-tick-mark: @accent;
+    }
+
+    [class*="MainSidebar_sidebarOuterContainer"] {
+      background-color: @sidebar;
+
+      [class*="MainSidebar_menuItem__"]:hover {
+        background-color: if((@flavor = latte), @surface1, @surface0);
+      }
+      [class*="MainSidebar_menuItemLinkChild"][class*="MainSidebar_activeChild"] {
+        background-color: @surface1;
+      }
+      [class*="MainSidebar_menuItemLinkChild"] [class*="MainSidebar_menuItemText"]:not([class*="MainSidebar_actionItem"]) {
+        color: @text;
+      }
+      [class*="MainSidebar_menuItemLink"] i {
+        color: if((@flavor = latte), @subtext1, @subtext0);
+      }
+      [class*="MainSidebar_menuItemLink"][class*="MainSidebar_active"] i {
+        color: @accent;
+      }
+      [class*="MainSidebar_menuItemLink"]:hover i {
+        color: @text;
+      }
+      [class*="MainSidebar_actionItem"] {
+        color: @blue;
+      }
+      [class*="MainSidebar_sidebarMenuGroups"]::-webkit-scrollbar-thumb {
+        background-color: @surface2;
+      }
+      &[class*="MainSidebar_collapsed"]:not(:hover) [class*="MainSidebar_active"] {
+        border-left-color: @overlay1;
+      }
+    }
+
+    /* The sidebar logo is a white asset; recolor it for the light sidebar. */
+    & when (@flavor = latte) {
+      [class*="MainSidebar_sidebarOuterContainer"] a.logo {
+        filter: @text-filter;
+      }
+    }
+
+    /* Leaflet's hard-coded white (80%) attribution and scale boxes */
+    .leaflet-control-attribution,
+    .leaflet-control-scale-line {
+      background-color: fade(@base, 80%);
+      color: @subtext0;
+    }
+    .leaflet-control-attribution a {
+      color: @accent;
+    }
+
+    /* Map tiles are raster images, so no token can recolor them. Filter the tile
+       pane only: the route (overlay pane) and markers (marker pane) are siblings
+       and stay untouched. */
+    & when not (@flavor = latte) {
+      .leaflet-tile-pane {
+        filter: invert(1) hue-rotate(180deg) brightness(0.85) contrast(0.9)
+          saturate(0.8) sepia(0.15) hue-rotate(200deg);
+      }
+    }
+  }
+}
