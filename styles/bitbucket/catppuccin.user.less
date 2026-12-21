@@ -319,8 +319,22 @@
       }
     }
 
-    /* Monaco names token colors by their position in the active theme's color map (`.mtkN`),
-       so map Bitbucket's `bitbucket-light` (vs) and `bitbucket-dark` (vs-dark) themes separately. */
+    /*
+      Monaco token colors (`.mtkN`).
+
+      Monaco doesn't name these classes after token scopes. N is the position of each color in
+      the active theme's color map, so the numbers depend entirely on Bitbucket's own themes
+      (`bitbucket-light`, based on `vs`, and `bitbucket-dark`, based on `vs-dark`) and can't be
+      shared with a generic Monaco port. To build these lists:
+        1. Replay Monaco's numbering on Bitbucket's theme definitions to find which token
+           scopes share each `.mtkN` color.
+        2. Give each `.mtkN` the Catppuccin color that best matches those scopes
+           (e.g. `keyword` -> mauve, `string` -> green, `comment` -> overlay2).
+
+      If Bitbucket changes its themes, the numbers shift and these lists need regenerating.
+      See https://gist.github.com/cpressland/821497b1b9b3137e8db048ec3465b59c for a script
+      that does both steps and checks the result against the live page.
+    */
     @monaco-light: 1 text, 3 peach, 5 blue, 6 green, 7 green, 8 green, 9 peach,
       10 peach, 12 overlay2, 13 peach, 14 mauve, 16 text, 17 red, 18 blue,
       19 mauve, 20 pink, 21 pink, 22 peach, 23 sky, 27 blue, 28 yellow,
