@@ -1,0 +1,225 @@
+/* ==UserStyle==
+@name Qwant Catppuccin
+@namespace github.com/catppuccin/userstyles/styles/qwant
+@homepageURL https://github.com/catppuccin/userstyles/tree/main/styles/qwant
+@version 2000.01.01
+@updateURL https://github.com/catppuccin/userstyles/raw/main/styles/qwant/catppuccin.user.less
+@supportURL https://github.com/catppuccin/userstyles/issues?q=is%3Aopen+is%3Aissue+label%3Aqwant
+@description Soothing pastel theme for Qwant
+@author Catppuccin
+@license MIT
+
+@preprocessor less
+@var select lightFlavor "Light Flavor" ["latte:Latte*", "frappe:Frappé", "macchiato:Macchiato", "mocha:Mocha"]
+@var select darkFlavor "Dark Flavor" ["latte:Latte", "frappe:Frappé", "macchiato:Macchiato", "mocha:Mocha*"]
+@var select accentColor "Accent" ["rosewater:Rosewater", "flamingo:Flamingo", "pink:Pink", "mauve:Mauve*", "red:Red", "maroon:Maroon", "peach:Peach", "yellow:Yellow", "green:Green", "teal:Teal", "blue:Blue", "sapphire:Sapphire", "sky:Sky", "lavender:Lavender", "subtext0:Gray"]
+==/UserStyle== */
+
+@import "https://userstyles.catppuccin.com/lib/std/v1.less";
+
+@-moz-document domain("qwant.com") {
+  /* :root adds specificity over site selectors */
+  :root body[data-theme="light"] {
+    #catppuccin(@lightFlavor);
+  }
+  :root body[data-theme="dark"] {
+    #catppuccin(@darkFlavor);
+  }
+
+  @hovered-mix: 88%;
+  @pressed-mix: 76%;
+  @translucent: 20%;
+  @translucent-hovered: 28%;
+  @translucent-pressed: 36%;
+
+  /* Solid fill with hovered and pressed states */
+  .fill(@token, @color) {
+    --color-fill-@{token}: @color;
+    --color-fill-@{token}-hovered: mix(@color, @base, @hovered-mix);
+    --color-fill-@{token}-pressed: mix(@color, @base, @pressed-mix);
+  }
+
+  /* Translucent fill with hovered and pressed states */
+  .fill-subtle(@token, @color) {
+    --color-fill-@{token}-subtle: fade(@color, @translucent);
+    --color-fill-@{token}-subtle-hovered: fade(@color, @translucent-hovered);
+    --color-fill-@{token}-subtle-pressed: fade(@color, @translucent-pressed);
+  }
+
+  /* Neutral fill from three surfaces */
+  .fill-neutral(@token, @color, @hovered, @pressed) {
+    --color-fill-@{token}: @color;
+    --color-fill-@{token}-hovered: @hovered;
+    --color-fill-@{token}-pressed: @pressed;
+  }
+
+  #catppuccin(@flavor) {
+    #lib.palette();
+    #lib.defaults();
+
+    /* Home page gradient uses lightest and darkest swatch depending on theme */
+    & when not (@flavor = latte) {
+      --palette-default-grey-1100: @base;
+    }
+    & when (@flavor = latte) {
+      --palette-default-grey-000: @base;
+    }
+
+    &,
+    [data-theme] {
+      /* Legacy as of October 2026 variables still used by the results page */
+      --background-color: @base;
+      --separator: @surface1;
+      --card-border-color: @surface1;
+
+      /* Surfaces */
+      --color-surface-base: @base;
+      --color-surface-base-hovered: @surface0;
+      --color-surface-base-pressed: @surface1;
+      --color-surface-base-inverse: @text;
+      --color-surface-base-inverse-hovered: mix(@text, @base, @hovered-mix);
+      --color-surface-base-inverse-pressed: mix(@text, @base, @pressed-mix);
+      --color-surface-brand-accent: fade(@accent, @translucent-pressed);
+      --color-surface-brand-accent-subtle: fade(@accent, @translucent);
+      --color-surface-brand-accent-subtle-hovered: fade(@accent, @translucent-pressed);
+      --color-surface-brand-main: @crust;
+      --color-surface-brand-main-subtle: @surface0;
+      --color-surface-danger: fade(@red, @translucent);
+      --color-surface-floating: @surface0;
+      --color-surface-information: fade(@blue, @translucent);
+      --color-surface-inner: @mantle;
+      --color-surface-muted: @mantle;
+      --color-surface-overlay: @surface0;
+      --color-surface-raised: @surface0;
+      --color-surface-success: fade(@green, @translucent);
+      --color-surface-warning: fade(@yellow, @translucent);
+      --color-blanket-base: fade(@crust, 60%);
+      --color-blanket-base-inverse: fade(@crust, 60%);
+
+      /* Fills */
+      .fill(brand-accent, @accent);
+      .fill-subtle(brand-accent, @accent);
+      .fill(brand-main, @text);
+      .fill(checked, @accent);
+      .fill(danger, @red);
+      .fill-subtle(danger, @red);
+      .fill(decorative-indigo, @lavender);
+      .fill-subtle(decorative-indigo, @lavender);
+      .fill(decorative-purple, @mauve);
+      .fill-subtle(decorative-purple, @mauve);
+      .fill-subtle(decorative-cyan, @sky);
+      .fill-subtle(decorative-orange, @peach);
+      .fill-subtle(decorative-pink, @pink);
+      .fill(information, @blue);
+      .fill-subtle(information, @blue);
+      .fill(selected, @accent);
+      .fill-subtle(selected, @accent);
+      .fill(success, @green);
+      .fill-subtle(success, @green);
+      .fill(warning, @yellow);
+      .fill-subtle(warning, @yellow);
+      .fill-neutral(brand-main-subtle, @surface0, @surface1, @surface2);
+      .fill-neutral(input, @surface0, @surface1, @surface1);
+      .fill-neutral(neutral-secondary, @surface0, @surface1, @surface2);
+      .fill-neutral(neutral-tertiary, transparent, @surface0, @surface1);
+      --color-fill-disabled: @surface0;
+      --color-fill-neutral-fixed: @surface0;
+
+      /* Borders */
+      --color-border-brand-accent: @accent;
+      --color-border-brand-accent-subtle: fade(@accent, @translucent-hovered);
+      --color-border-brand-main: @text;
+      --color-border-brand-main-subtle: @surface1;
+      --color-border-danger: @red;
+      --color-border-decorative-indigo: @lavender;
+      --color-border-decorative-purple: @mauve;
+      --color-border-disabled: @surface1;
+      --color-border-focus: @accent;
+      --color-border-information: @blue;
+      --color-border-inner-on-primary-action: @surface1;
+      --color-border-input: @surface2;
+      --color-border-primary: @subtext0;
+      --color-border-primary-on-inverse: @base;
+      --color-border-secondary: @surface1;
+      --color-border-secondary-on-inverse: @surface1;
+      --color-border-selected: @accent;
+      --color-border-success: @green;
+      --color-border-warning: @peach;
+
+      /* Brand */
+      --color-brand-accent: @accent;
+      --color-brand-main: @text;
+
+      /* Icons */
+      --color-icon-brand-accent: @accent;
+      --color-icon-brand-main: @text;
+      --color-icon-danger: @red;
+      --color-icon-danger-on-inverse: @red;
+      --color-icon-decorative-cyan: @sky;
+      --color-icon-decorative-indigo: @lavender;
+      --color-icon-decorative-orange: @peach;
+      --color-icon-decorative-pink: @pink;
+      --color-icon-decorative-purple: @mauve;
+      --color-icon-disabled: @overlay0;
+      --color-icon-disabled-on-inverse: @overlay0;
+      --color-icon-information: @blue;
+      --color-icon-information-on-inverse: @blue;
+      --color-icon-primary: @text;
+      --color-icon-primary-on-brand: @base;
+      --color-icon-primary-on-inverse: @base;
+      --color-icon-rating: @yellow;
+      --color-icon-secondary: @subtext0;
+      --color-icon-secondary-on-brand: @surface2;
+      --color-icon-secondary-on-inverse: @surface2;
+      --color-icon-selected: @accent;
+      --color-icon-selected-on-inverse: @accent;
+      --color-icon-success: @green;
+      --color-icon-success-on-inverse: @green;
+      --color-icon-tertiary: @overlay1;
+      --color-icon-tertiary-on-brand: @overlay0;
+      --color-icon-tertiary-on-fixed: @overlay1;
+      --color-icon-tertiary-on-inverse: @overlay0;
+      --color-icon-warning: @peach;
+      --color-icon-warning-on-inverse: @peach;
+
+      /* Links */
+      --color-link-primary: @blue;
+      --color-link-primary-hovered: @sapphire;
+      --color-link-primary-on-inverse: @base;
+      --color-link-primary-on-inverse-hovered: @mantle;
+      --color-link-result-primary: @blue;
+      --color-link-result-primary-on-inverse: @blue;
+      --color-link-result-secondary: @text;
+      --color-link-result-secondary-on-inverse: @base;
+      --color-link-result-visited: @mauve;
+      --color-link-result-visited-on-inverse: @mauve;
+
+      /* Text */
+      --color-text-brand-accent: @accent;
+      --color-text-brand-main: @text;
+      --color-text-danger: @red;
+      --color-text-danger-subtle: @red;
+      --color-text-decorative-indigo: @lavender;
+      --color-text-decorative-purple: @mauve;
+      --color-text-disabled: @overlay0;
+      --color-text-disabled-on-inverse: @overlay0;
+      --color-text-information: @blue;
+      --color-text-information-subtle: @blue;
+      --color-text-primary: @text;
+      --color-text-primary-on-brand: @base;
+      --color-text-primary-on-inverse: @base;
+      --color-text-secondary: @subtext1;
+      --color-text-secondary-on-brand: @surface2;
+      --color-text-secondary-on-inverse: @surface2;
+      --color-text-selected: @accent;
+      --color-text-selected-on-inverse: @accent;
+      --color-text-success: @green;
+      --color-text-success-subtle: @green;
+      --color-text-tertiary: @subtext0;
+      --color-text-tertiary-on-brand: @overlay0;
+      --color-text-tertiary-on-inverse: @overlay0;
+      --color-text-warning: @yellow;
+      --color-text-warning-subtle: @peach;
+    }
+  }
+}
