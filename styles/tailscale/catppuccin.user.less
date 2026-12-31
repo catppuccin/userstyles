@@ -19,19 +19,19 @@
 
 @-moz-document domain("console.tailscale.com") {
   :root:not(.dark) {
-    #catppuccin(@lightFlavor, light);
+    #catppuccin(@lightFlavor);
   }
   :root.dark {
-    #catppuccin(@darkFlavor, dark);
+    #catppuccin(@darkFlavor);
   }
 
-  #catppuccin(@flavor, @mode) {
+  #catppuccin(@flavor) {
     #lib.palette();
     #lib.defaults();
 
-    #rgb(white, if(@mode = light, @base, @text));
+    #rgb(white, if(@flavor = latte, @base, @text));
 
-    & when (@mode = light) {
+    & when (@flavor = latte) {
       #rgb(gray-0, @base);
       #rgb(gray-50, @mantle);
       #rgb(gray-100, @mantle);
@@ -46,7 +46,7 @@
       #rgb(gray-1000, @text);
       #rgb(gray-1100, @text);
     }
-    & when (@mode = dark) {
+    & when not (@flavor = latte) {
       #rgb(gray-0, @text);
       #rgb(gray-50, @text);
       #rgb(gray-100, @text);
@@ -62,12 +62,12 @@
       #rgb(gray-1100, @crust);
     }
 
-    #scale(red, @red, @mode);
-    #scale(yellow, @yellow, @mode);
-    #scale(orange, @peach, @mode);
-    #scale(green, @green, @mode);
-    #scale(blue, @accent, @mode);
-    #scale(purple, @mauve, @mode);
+    #scale(red, @red, @flavor);
+    #scale(yellow, @yellow, @flavor);
+    #scale(orange, @peach, @flavor);
+    #scale(green, @green, @flavor);
+    #scale(blue, @accent, @flavor);
+    #scale(purple, @mauve, @flavor);
 
     --default-ring-color: fade(@accent, 50%);
 
@@ -148,7 +148,7 @@
   --color-@{id}: ~"@{r} @{g} @{b}";
 }
 
-#scale(@id, @color, @mode) when (@mode = light) {
+#scale(@id, @color, @flavor) when (@flavor = latte) {
   #rgb(~"@{id}-0", mix(@color, @base, 10%));
   #rgb(~"@{id}-50", mix(@color, @base, 20%));
   #rgb(~"@{id}-100", mix(@color, @base, 35%));
@@ -162,7 +162,7 @@
   #rgb(~"@{id}-900", mix(@color, @text, 45%));
 }
 
-#scale(@id, @color, @mode) when (@mode = dark) {
+#scale(@id, @color, @flavor) when not (@flavor = latte) {
   #rgb(~"@{id}-0", @crust);
   #rgb(~"@{id}-50", @color);
   #rgb(~"@{id}-100", @color);
