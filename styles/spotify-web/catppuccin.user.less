@@ -31,21 +31,22 @@
     #lib.palette();
     #lib.defaults();
 
-    // Spotify's Encore theming is a set of custom properties on `.encore-*`
-    // classes. Its theme class sits on <html> itself, so every selector in this
-    // block is anchored with `&` (which resolves to `:root` here).
+    // Text that sits on artwork — the playlist/album header gradient. It has to
+    // stay light on EVERY flavour, and @crust is the light end only on Latte:
+    // on the dark flavours @crust is #11111b. @text is the light end there.
+    @onArtwork: if(@flavor = latte, @crust, @text);
+
+    // Encore theming is custom properties on `.encore-*` classes, and the theme
+    // class appears in two places: on <html> (the app), and on any element that
+    // opens its own scope — a context menu carries `encore-dark-theme` itself and
+    // so shadows what it inherits. Both are matched here.
     //
-    // Writing `:root .encore-dark-theme` instead asks for a *descendant* that
-    // carries the class. The element that actually carries it is <html>, so
-    // those rules never match and the entire variable block silently does
-    // nothing — leaving <html>, <body> and every top-level portal on Spotify's
-    // default #121212. The `:root` prefix also lifts specificity above
-    // Spotify's own `.encore-dark-theme .encore-*-set` rules, so these
-    // declarations do not need `!important`.
-    &.encore-dark-theme,
-    &.encore-dark-theme .encore-base-set,
-    &.encore-light-theme,
-    &.encore-light-theme .encore-base-set {
+    // `:root` also lifts specificity above Spotify's `.encore-dark-theme
+    // .encore-*-set` rules, so these need no `!important`.
+    &:is(.encore-dark-theme, .encore-light-theme),
+    &:is(.encore-dark-theme, .encore-light-theme) .encore-base-set,
+    :is(.encore-dark-theme, .encore-light-theme),
+    :is(.encore-dark-theme, .encore-light-theme) .encore-base-set {
       --background-base: @base;
       --background-highlight: @surface0;
       --background-press: @crust;
@@ -72,22 +73,14 @@
       --decorative-base: @text;
       --decorative-subdued: @surface0;
 
-      // The horizontal fade overlays on the edges of the home carousels.
-      //
-      // Setting these on `:root` is not enough: Spotify re-declares them
-      // locally on the carousel container and on `[data-shelf=carousel]` with
-      // hardcoded `#121212b3` / `#121212`, and a custom property declared on an
-      // element always shadows the inherited one. So they are declared below on
-      // the shelf and on its ancestors instead, `!important` so they outrank
-      // the site's own declaration on those same elements.
+      // The home carousels' edge fades. Spotify re-declares these two variables
+      // locally as `#121212b3`, so a value on `:root` is shadowed and they are
+      // declared on the shelf and its ancestors instead.
       --carousel-start-chevron-gradient: @base;
       --carousel-end-chevron-gradient: @base;
     }
 
-    // The app frame is the outermost chrome — the top bar and the now-playing
-    // bar. Spotify ships it as its own set at #000, which is why those two bars
-    // stayed black even once the rest of the theme applied. Give it @mantle so
-    // it reads as chrome sitting behind the @base content area.
+    // The app frame is the outermost chrome, one step darker than the panels.
     &.encore-dark-theme .encore-app-frame-set,
     &.encore-light-theme .encore-app-frame-set {
       --background-base: @mantle;
@@ -101,8 +94,7 @@
       --background-tinted-press: @surface1;
     }
 
-    // Media overlays (full-screen now playing, video) sit over artwork, so keep
-    // them on the darker end of the palette.
+    // Media overlays sit over artwork, so they stay on the darker end.
     &.encore-dark-theme .encore-over-media-set,
     &.encore-light-theme .encore-over-media-set {
       --background-base: @mantle;
@@ -116,8 +108,7 @@
       --background-tinted-press: @base;
     }
 
-    // Filled accent surfaces — the play button, active toggles, primary CTAs.
-    // Text on these is @crust so it stays legible against the accent.
+    // Filled accent surfaces. Text on these is @crust so it stays legible.
     &.encore-dark-theme .encore-bright-accent-set,
     &.encore-light-theme .encore-bright-accent-set {
       --background-base: @accent;
@@ -135,16 +126,9 @@
       --decorative-subdued: darken(@accent, 12%);
     }
 
-    // Inverted / muted-accent surfaces (menus, toolbars, dimmed chrome).
-    // `encore-inverted-dark-set` is #000 in *both* themes, so it needs
-    // overriding for dark as well as light — the previous file only covered
-    // the light-theme half.
-    //
-    // These sets are Spotify's inversions: a light surface with black text.
-    // Repainting only the background leaves `--text-base: #000` behind, which
-    // is how the play button ended up black-on-grey — it is an Encore primary
-    // button, painted from `var(--background-base)` / `var(--text-base)`. Both
-    // halves have to be remapped together.
+    // Inverted sets are a light surface with black text. Repainting only the
+    // background leaves `--text-base: #000` behind — that is how the play button
+    // (an Encore primary button) ended up black-on-grey. Both halves together.
     &.encore-dark-theme .encore-inverted-light-set,
     &.encore-dark-theme .encore-inverted-set,
     &.encore-dark-theme .encore-inverted-dark-set,
@@ -162,10 +146,8 @@
       --essential-subdued: @subtext1;
     }
 
-    // Encore primary buttons (the play/pause control, and the app's other
-    // primary actions) take their fill from whichever Encore set they sit in.
-    // Pin them to the accent so the play control reads as the accent action it
-    // is, with @crust text for contrast on it.
+    // Encore primary buttons are painted from `--background-base` /
+    // `--text-base`, so both are remapped in the inverted sets above.
     .e-101111-button-primary__inner {
       background-color: @accent;
       color: @crust;
@@ -260,15 +242,9 @@
     }
 
     // Spotify paints <html> #121212 directly rather than through a variable, so
-    // the shell needs an explicit background. These declarations sit at the top
-    // level of the mixin, so Less emits them into `:root` — the very element
-    // Spotify puts `.encore-dark-theme` on.
-    //
-    // The explicit `color` matters too: Spotify's `color-scheme: dark` makes the
-    // UA default text colour white, and that inherits into anything which does
-    // not set its own colour — that is the white-on-white text reported on the
-    // light flavours. This only affects inherited text; elements with their own
-    // colour declaration still win.
+    // the surface colour is set here. The explicit `color` matters too: Spotify's
+    // `color-scheme: dark` makes the UA default text white, which inherits into
+    // anything without a colour of its own.
     background-color: @base !important;
     color: @text !important;
 
@@ -284,40 +260,58 @@
       color-scheme: if(@flavor = latte, light, dark);
     }
 
-    a {
+    // Every link takes the accent, except track links — see the note below.
+    a:not([data-testid="internal-track-link"]):not([href^="/track/"]) {
       color: @accent;
     }
 
-    // Spotify's Encore text elements resolve to white inside links in this
-    // build — the track-row title measured #ffffff on #eff1f5 (1.1:1, i.e.
-    // invisible) while the link itself was the accent and `--text-base` on the
-    // element was correctly #4c4f69. So the colour comes from neither the theme
-    // variables nor a hover state, and it cannot be reached by remapping one.
-    // Make link text follow its link instead, leaving the subdued variant (the
-    // artist line under a track title) alone.
-    a .encore-internal-color-text-base,
-    a [data-encore-id="text"]:not(.encore-internal-color-text-subdued) {
-      color: inherit !important;
+    // Track links read as normal text, not the accent — in the playlist and in
+    // the Recommended list, which the tracklist rules below do not reach.
+    a[href^="/track/"],
+    a[href^="/track/"] [data-encore-id="text"] {
+      color: var(--text-base) !important;
     }
 
-    // Spotify hardcodes `background-color: #000` on its app chrome with no
-    // variable involved, so nothing in the Encore block above can reach it:
-    // the frame, top bar, sidebar and now-playing bar stay black in every
-    // flavour regardless of the variables. The app frame is a CSS grid with
-    // `gap: var(--panel-gap)`, so its black is what shows through the gaps
-    // between the rounded panels.
+    // The Recommended heading is painted a hardcoded white with no rule behind
+    // it; --text-base is correct on the element, so point it there.
+    .playlistRecommenderContainer .encore-text-title-small {
+      color: var(--text-base) !important;
+    }
+
+    // Track list, mirroring the sidebar: title as normal text, artist and album
+    // subdued, only the playing row in the accent. Spotify's title colour resolves
+    // to white here and it repaints the secondary lines #fff on hover with a
+    // (0,5,0) rule, so all three are pinned.
+    [data-testid="tracklist-row"] [data-testid="internal-track-link"] [data-encore-id="text"] {
+      color: var(--text-base) !important;
+    }
+
+    [data-testid="tracklist-row"] span[data-encore-id="text"],
+    [data-testid="tracklist-row"] [role="gridcell"] a:not([data-testid="internal-track-link"]) {
+      color: var(--text-subdued) !important;
+    }
+
+    // The playing row shows the equaliser in place of its track number.
+    [data-testid="tracklist-row"]:has([role="gridcell"]:first-child img)
+      [data-testid="internal-track-link"] [data-encore-id="text"] {
+      color: @accent !important;
+    }
+
+    // The play/pause button that replaces the track number on row hover is
+    // hardcoded white — invisible against the light flavours.
+    [data-testid="tracklist-row"] [role="gridcell"]:first-child button {
+      color: @text !important;
+    }
+
+    // Spotify hardcodes `background-color: #000` on the app chrome with no
+    // variable involved, so the Encore block cannot reach it. The frame is a CSS
+    // grid with `gap: var(--panel-gap)`, so its black shows through the gaps
+    // between the rounded panels. @mantle is the frame tone, one step darker than
+    // the @base panels.
     //
-    // Hooks, in order: the frame is `.Root`'s first element child; the top bar
-    // and sidebar carry stable ids; the now-playing bar has no id, no
-    // data-testid and only hashed classes, so it is reached through the sidebar
-    // it immediately follows.
-    //
-    // Do NOT widen these to `.Root > div` or `:last-child`. `.Root` has three
-    // div children, and the frame's last child is a full-viewport
-    // `div.d4YjdCUuq2sWZzXX_4i4` grid overlay — painting that @mantle covers the
-    // whole app and blanks the page. @mantle is the frame tone: one step darker
-    // than the @base panels, mirroring Spotify's own #000 frame against #121212
-    // panels.
+    // Do NOT widen these to `.Root > div` or `:last-child`: `.Root` has three div
+    // children and the frame's last is a full-viewport grid overlay — painting
+    // that blanks the page.
     .Root > div:first-child,
     #global-nav-bar,
     #Desktop_LeftSidebar_Id,
@@ -325,20 +319,75 @@
       background-color: @mantle !important;
     }
 
-    // The global nav's buttons hardcode white: the home icon renders #fff and
-    // the search icon flips to #fff on hover, with no variable behind either —
-    // the top bar is designed against Spotify's own #000, where white is the
-    // default foreground. `.e-101111-legacy-button` is the Encore button class,
-    // matched by substring so its `e-101111` build prefix can change without
-    // breaking the selector.
+    // The global nav's buttons hardcode white (the home icon renders #fff, the
+    // search icon turns white on hover), so they are pinned to @text.
     #global-nav-bar [class*="legacy-button"] {
       color: @text !important;
     }
 
-    // See the note on the carousel variables in the variable block above: the
-    // site shadows them locally, so they are re-declared here on the shelf and
-    // on every ancestor of it — which includes the carousel container that
-    // also declares them.
+    // The library's search control hardcodes a translucent white — the magnifier
+    // and the field's own text. Matched to the sort control beside it.
+    #Desktop_LeftSidebar_Id [data-testid="expand-button"] {
+      color: var(--text-subdued) !important;
+    }
+
+    #Desktop_LeftSidebar_Id [role="searchbox"] {
+      color: var(--text-base) !important;
+    }
+
+    // Menu icons are painted from an inline `--encore-icon-fill: var(--text-subdued)`,
+    // too faint at 16px; the inline style needs `!important` to beat.
+    [data-encore-id="menuRow"] svg[data-encore-id="icon"] {
+      --encore-icon-fill: @text !important;
+    }
+
+    // The row you are on. Spotify never paints a background here — it brightens
+    // the label from --text-subdued to --text-base, which has no headroom on a
+    // light theme, so the row gets a background step and the accent instead.
+    [data-encore-id="menuRow"]:hover,
+    [data-encore-id="menuRow"][data-focused],
+    [data-encore-id="menuRow"][data-open] {
+      background-color: @surface2 !important;
+    }
+
+    [data-encore-id="menuRow"]:hover [data-encore-id="text"],
+    [data-encore-id="menuRow"][data-focused] [data-encore-id="text"],
+    [data-encore-id="menuRow"][data-open] [data-encore-id="text"] {
+      color: @accent !important;
+    }
+
+    // Dividers are `border-color: var(--background-tinted-base)`, which maps to
+    // @mantle — LIGHTER than the menu surface, so they read as white rules.
+    [data-encore-id="menuDivider"] {
+      border-color: @text !important;
+    }
+
+    // The canvas's rounded corners render black wedges that nothing here reaches
+    // — every layer around the canvas measures @base/@mantle.
+
+    // Everything sitting on the entity header's cover-art gradient: the title,
+    // the "Edit details" pencil, and the action row (play, shuffle, download,
+    // more, the List toggle). All read --text-base, the dark end of the palette.
+    //
+    // Buttons carrying encore-internal-color-text-bright-accent are enabled
+    // toggles and keep the accent, so they are excluded — this rule's !important
+    // would otherwise flatten them.
+    [data-testid="entity-header"] h1,
+    [data-testid="entity-header"] button:not(.encore-internal-color-text-bright-accent),
+    [data-testid="action-bar"] button:not(.encore-internal-color-text-bright-accent) {
+      color: @onArtwork !important;
+    }
+
+    // The footer hardcodes #121212 / #000 where its own sibling container uses
+    // var(--background-base). Match the content surface.
+    .footer,
+    .footer--full {
+      background-color: var(--background-base);
+    }
+
+
+    // Spotify shadows the carousel variables locally, so they are re-declared
+    // here on the shelf and its ancestors.
     [data-shelf="carousel"],
     :has(> [data-shelf="carousel"]),
     :has([data-shelf="carousel"]) {
@@ -346,20 +395,14 @@
       --carousel-end-chevron-gradient: @base !important;
     }
 
-    // Video cards carry a hardcoded black hover scrim. Fade to the card surface
-    // instead, so it does not read as a black wash on the light flavours. The
-    // `_videoLayoutCard_` class keeps its readable name across builds, unlike
-    // the pure-hash classes Spotify uses elsewhere.
+    // Video cards carry a hardcoded black hover scrim; fade to the card surface.
     [class*="videoLayoutCard"]::after {
       background: linear-gradient(transparent 45%, fade(@base, 60%) 100%) !important;
     }
 
-    // The video canvas in the right-hand panels layers three hardcoded #121212
-    // scrims over the video: a top one, a bottom one, and an idle veil that
-    // hides on hover. None carries a variable or an attribute of its own — they
-    // are the children of the container that immediately follows the video's
-    // own container, which is a stable structural hook. Each is repainted with
-    // the original stop positions, in the panel's own surface colour.
+    // The right-panel video canvas layers three hardcoded #121212 scrims over the
+    // video; all three are repainted in the surface colour. The third hides on
+    // hover, which is why the pane only looked right while pointed at.
     [data-canvas-surface] div:has(> video) + div > div:nth-child(1) {
       background: linear-gradient(fade(@base, 85%) 0%, transparent 30%) !important;
     }
@@ -372,27 +415,16 @@
       background: linear-gradient(fade(@base, 63%) 0%, fade(@base, 53%) 30% 70%, @base 95%) !important;
     }
 
-    // Now-playing bar controls and sliders.
+    // Now-playing bar. The transport buttons read `--toggle-button-color`, which
+    // Spotify points at `--text-subdued` — legible on its own #000 bar, low
+    // contrast on @mantle. Pointed at the accent.
     //
-    // The transport buttons read `--toggle-button-color`, which Spotify points
-    // at `--text-subdued` — legible against its own #000 bar, but low contrast
-    // once that bar is @mantle. Point them at the accent instead.
-    //
-    // The sliders are worse. Their played portion, handle and buffered layer
-    // are painted from `--fg-color` / `--mg-color`, which Spotify hardcodes to
-    // #fff and #ffffffb3 — white-on-white once the bar is light. Only
-    // `--is-active-fg-color` is accent-driven, and that is used on hover alone,
-    // which is why theming the track alone leaves the fill white. The track
-    // (`--bg-color` / `--volume-slider-background`) sits at a third of the
-    // accent so the fill still reads as the dominant part of the bar.
-    //
-    // These are all declared locally on hashed classes (`.MbidQHvqf122sYtmWWJZ`,
-    // `.uI8JyD_faatLr66nS5Cb`), so they are re-declared here instead. Neither
-    // carries a stable hook, but the range input does: `:has(input[type=range])`
-    // reaches the wrapper the input sits in. The layer stack that declares
-    // `--fg-color: #fff` is *not* a descendant of that input, so a descendant
-    // wildcard is needed to reach it — a literal like `#fff` cannot be reached
-    // through inheritance, only by being overridden on the element itself.
+    // The sliders are worse: the played portion, handle and buffer come from
+    // `--fg-color` / `--mg-color`, hardcoded #fff / #ffffffb3, and only
+    // `--is-active-fg-color` is accent-driven — hover-only. All are declared
+    // locally on hashed classes with no stable hook, so they are re-declared here;
+    // `:has(input[type=range])` reaches the wrapper, and the layer stack declaring
+    // --fg-color is not its descendant, hence the wildcard.
     #Desktop_LeftSidebar_Id + div button {
       color: @accent;
     }
@@ -434,17 +466,12 @@
       color: @text;
     }
 
-    // Nav tooltips. Spotify paints the tooltip box from a locally-declared
-    // `--generic-tooltip-background-color: #282828`, and the label span inside
-    // it from `--background-elevated-base`. In Spotify's own dark theme both
-    // land on near-black so the span is invisible; on the light flavours that
-    // variable resolves to @surface0 and the label becomes a light pill inside
-    // a dark frame — which is the "wonky" look. Repaint the whole tooltip as a
-    // single @surface0 surface.
-    //
-    // `[data-tippy-root]` is tippy.js's own wrapper, so this is stable where
-    // the tooltip's classes are not. The activation tooltip is excluded here
-    // because it is deliberately accent-coloured, just below.
+    // Nav tooltips. The box is painted from a locally-declared
+    // `--generic-tooltip-background-color: #282828` and its label span from
+    // `--background-elevated-base` — near-black in Spotify's dark theme, and a
+    // light pill inside a dark frame on ours. Repainted as one @surface0 surface.
+    // `[data-tippy-root]` is tippy.js's own wrapper, stable where the classes are
+    // not. The activation tooltip is excluded: deliberately accent-coloured.
     [data-tippy-root] > div:not([data-theme~="activation"]),
     [data-tippy-root] > div:not([data-theme~="activation"]) * {
       background-color: @surface0 !important;
