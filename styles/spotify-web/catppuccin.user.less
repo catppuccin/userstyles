@@ -288,6 +288,18 @@
       color: @accent;
     }
 
+    // Spotify's Encore text elements resolve to white inside links in this
+    // build — the track-row title measured #ffffff on #eff1f5 (1.1:1, i.e.
+    // invisible) while the link itself was the accent and `--text-base` on the
+    // element was correctly #4c4f69. So the colour comes from neither the theme
+    // variables nor a hover state, and it cannot be reached by remapping one.
+    // Make link text follow its link instead, leaving the subdued variant (the
+    // artist line under a track title) alone.
+    a .encore-internal-color-text-base,
+    a [data-encore-id="text"]:not(.encore-internal-color-text-subdued) {
+      color: inherit !important;
+    }
+
     // Spotify hardcodes `background-color: #000` on its app chrome with no
     // variable involved, so nothing in the Encore block above can reach it:
     // the frame, top bar, sidebar and now-playing bar stay black in every
