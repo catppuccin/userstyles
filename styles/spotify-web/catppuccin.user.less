@@ -16,6 +16,7 @@
 ==/UserStyle== */
 
 @import "https://userstyles.catppuccin.com/lib/std/v1.less";
+
 @-moz-document domain("open.spotify.com") {
   :root {
     @media (prefers-color-scheme: light) {
@@ -30,29 +31,37 @@
     #lib.palette();
     #lib.defaults();
 
-    .encore-dark-theme,
-    .encore-dark-theme .encore-base-set,
-    .encore-light-theme,
-    .encore-light-theme .encore-base-set,
-    .encore-dark-theme .encore-inverted-light-set {
+    // Text that sits on artwork — the playlist/album header gradient. It has to
+    // stay light on EVERY flavour, and @crust is the light end only on Latte:
+    // on the dark flavours @crust is #11111b. @text is the light end there.
+    @onArtwork: if(@flavor = latte, @crust, @text);
+
+    // Encore theming is custom properties on `.encore-*` classes, and the theme
+    // class appears in two places: on <html> (the app), and on any element that
+    // opens its own scope — a context menu carries `encore-dark-theme` itself and
+    // so shadows what it inherits. Both are matched here.
+    //
+    // `:root` also lifts specificity above Spotify's `.encore-dark-theme
+    // .encore-*-set` rules, so these need no `!important`.
+    &:is(.encore-dark-theme, .encore-light-theme),
+    &:is(.encore-dark-theme, .encore-light-theme) .encore-base-set,
+    :is(.encore-dark-theme, .encore-light-theme),
+    :is(.encore-dark-theme, .encore-light-theme) .encore-base-set {
       --background-base: @base;
       --background-highlight: @surface0;
       --background-press: @crust;
       --background-elevated-base: @surface0;
       --background-elevated-highlight: @surface1;
       --background-elevated-press: @crust;
-      --background-tinted-base: @crust;
-      --background-tinted-highlight: @mantle;
-      --background-tinted-press: @base;
-      --background-unsafe-for-small-text-base: @base;
-      --background-unsafe-for-small-text-highlight: @base;
-      --background-unsafe-for-small-text-press: @base;
+      --background-tinted-base: @mantle;
+      --background-tinted-highlight: @surface0;
+      --background-tinted-press: @surface1;
       --text-base: @text;
       --text-subdued: @subtext1;
       --text-bright-accent: @accent;
       --text-negative: @red;
       --text-warning: @yellow;
-      --text-positive: @accent;
+      --text-positive: @green;
       --text-announcement: @sapphire;
       --essential-base: @text;
       --essential-subdued: @subtext1;
@@ -60,351 +69,434 @@
       --essential-negative: @red;
       --essential-warning: @yellow;
       --essential-positive: @green;
-      --essential-announcement: @base;
+      --essential-announcement: @sapphire;
       --decorative-base: @text;
-      --decorative-subdued: @surface2;
+      --decorative-subdued: @surface0;
+
+      // The home carousels' edge fades. Spotify re-declares these two variables
+      // locally as `#121212b3`, so a value on `:root` is shadowed and they are
+      // declared on the shelf and its ancestors instead.
+      --carousel-start-chevron-gradient: @base;
+      --carousel-end-chevron-gradient: @base;
     }
-    .encore-dark-theme .encore-inverted-light-set {
-      --background-base: @surface1;
+
+    // The app frame is the outermost chrome, one step darker than the panels.
+    &.encore-dark-theme .encore-app-frame-set,
+    &.encore-light-theme .encore-app-frame-set {
+      --background-base: @mantle;
       --background-highlight: @surface0;
-      --background-press: @surface1;
+      --background-press: @crust;
+      --background-elevated-base: @surface0;
+      --background-elevated-highlight: @surface1;
+      --background-elevated-press: @crust;
+      --background-tinted-base: @base;
+      --background-tinted-highlight: @surface0;
+      --background-tinted-press: @surface1;
     }
-    .encore-dark-theme .encore-bright-accent-set {
-      --background-base: @accent;
-      --background-highlight: @accent;
-      --background-press: @accent;
-      --background-elevated-base: @accent;
-      --background-elevated-highlight: @accent;
-      --background-elevated-press: @accent;
-      --background-tinted-base: @accent;
-      --background-tinted-highlight: @accent;
-      --background-tinted-press: @accent;
-      --background-unsafe-for-small-text-base: @accent;
-      --background-unsafe-for-small-text-highlight: @accent;
-      --background-unsafe-for-small-text-press: @accent;
-      --decorative-subdued: darken(@accent, 10%);
-    }
-    .encore-dark-theme .encore-over-media-set {
+
+    // Media overlays sit over artwork, so they stay on the darker end.
+    &.encore-dark-theme .encore-over-media-set,
+    &.encore-light-theme .encore-over-media-set {
       --background-base: @mantle;
       --background-highlight: @crust;
       --background-press: @mantle;
-      --background-unsafe-for-small-text-base: @mantle;
-      --background-unsafe-for-small-text-highlight: @mantle;
-      --background-unsafe-for-small-text-press: @mantle;
       --background-elevated-base: @crust;
-      --background-elevated-highlight: @crust;
-      --background-elevated-press: @mantle;
+      --background-elevated-highlight: @mantle;
+      --background-elevated-press: @crust;
       --background-tinted-base: @mantle;
-      --background-tinted-highlight: @mantle;
-      --background-tinted-press: @mantle;
+      --background-tinted-highlight: @crust;
+      --background-tinted-press: @base;
     }
-    & when (@flavor = latte) {
-      .T1xI1RTSFU7Wu94UuvE6 * {
-        background: @surface0 !important;
-      }
-      .bQthUEx0_U98DJkT1saO,
-      .RVRoa p {
-        color: @base !important;
-      }
+
+    // Filled accent surfaces. Text on these is @crust so it stays legible.
+    &.encore-dark-theme .encore-bright-accent-set,
+    &.encore-light-theme .encore-bright-accent-set {
+      --background-base: @accent;
+      --background-highlight: lighten(@accent, 8%);
+      --background-press: darken(@accent, 8%);
+      --background-elevated-base: lighten(@accent, 8%);
+      --background-elevated-highlight: @accent;
+      --background-elevated-press: darken(@accent, 8%);
+      --background-tinted-base: @accent;
+      --background-tinted-highlight: lighten(@accent, 8%);
+      --background-tinted-press: darken(@accent, 8%);
+      --text-base: @crust;
+      --essential-base: @crust;
+      --essential-bright-accent: @crust;
+      --decorative-subdued: darken(@accent, 12%);
     }
-    .encore-text {
-      color: @text;
+
+    // Inverted sets are a light surface with black text. Repainting only the
+    // background leaves `--text-base: #000` behind — that is how the play button
+    // (an Encore primary button) ended up black-on-grey. Both halves together.
+    &.encore-dark-theme .encore-inverted-light-set,
+    &.encore-dark-theme .encore-inverted-set,
+    &.encore-dark-theme .encore-inverted-dark-set,
+    &.encore-light-theme .encore-inverted-dark-set,
+    &.encore-light-theme .encore-inverted-set {
+      --background-base: @surface1;
+      --background-highlight: @surface0;
+      --background-press: @surface1;
+      --background-elevated-base: @surface0;
+      --background-elevated-highlight: @surface1;
+      --background-elevated-press: @surface1;
+      --text-base: @text;
+      --text-subdued: @subtext1;
+      --essential-base: @text;
+      --essential-subdued: @subtext1;
     }
-    .ydlidzq2hSQrvGXn7yni {
-      background: @text;
+
+    // Encore primary buttons are painted from `--background-base` /
+    // `--text-base`, so both are remapped in the inverted sets above.
+    .e-101111-button-primary__inner {
+      background-color: @accent;
       color: @crust;
     }
-    .encore-dark-theme .encore-base-set > *,
-    .encore-dark-theme > * {
-      --parents-essential-base: @text;
+
+    .e-101111-legacy-button-primary:hover .e-101111-button-primary__inner {
+      background-color: lighten(@accent, 8%);
     }
-    .X8yW2lJbFCQfV5GjoRwL {
-      --generic-tooltip-background-color: @mantle;
+
+    .e-101111-legacy-button-primary:active .e-101111-button-primary__inner {
+      background-color: darken(@accent, 8%);
     }
-    .SboKmDrCTZng7t4EgNoM {
+
+    &.encore-dark-theme .encore-muted-accent-set,
+    &.encore-light-theme .encore-muted-accent-set {
+      --background-base: @crust;
+      --background-highlight: @mantle;
+      --background-press: @base;
+      --background-elevated-base: @mantle;
+      --background-elevated-highlight: @surface0;
+      --background-elevated-press: @base;
+    }
+
+    // Semantic sets — status colours. These are also the source of the
+    // `--essential-*` / `--text-*` pairs used on badges and toasts.
+    &.encore-dark-theme .encore-negative-set,
+    &.encore-light-theme .encore-negative-set {
+      --background-base: @red;
+      --background-highlight: lighten(@red, 8%);
+      --background-press: darken(@red, 8%);
+      --text-base: @crust;
+      --essential-base: @crust;
+    }
+    &.encore-dark-theme .encore-negative-subdued-set,
+    &.encore-light-theme .encore-negative-subdued-set {
+      --background-base: fade(@red, 20%);
+      --background-highlight: fade(@red, 30%);
+      --background-press: fade(@red, 40%);
+      --text-base: @red;
+      --essential-base: @red;
+    }
+
+    &.encore-dark-theme .encore-warning-set,
+    &.encore-light-theme .encore-warning-set {
+      --background-base: @yellow;
+      --background-highlight: lighten(@yellow, 8%);
+      --background-press: darken(@yellow, 8%);
+      --text-base: @crust;
+      --essential-base: @crust;
+    }
+    &.encore-dark-theme .encore-warning-subdued-set,
+    &.encore-light-theme .encore-warning-subdued-set {
+      --background-base: fade(@yellow, 20%);
+      --background-highlight: fade(@yellow, 30%);
+      --background-press: fade(@yellow, 40%);
+      --text-base: @yellow;
+      --essential-base: @yellow;
+    }
+
+    &.encore-dark-theme .encore-positive-set,
+    &.encore-light-theme .encore-positive-set {
+      --background-base: @green;
+      --background-highlight: lighten(@green, 8%);
+      --background-press: darken(@green, 8%);
+      --text-base: @crust;
+      --essential-base: @crust;
+    }
+    &.encore-dark-theme .encore-positive-subdued-set,
+    &.encore-light-theme .encore-positive-subdued-set {
+      --background-base: fade(@green, 20%);
+      --background-highlight: fade(@green, 30%);
+      --background-press: fade(@green, 40%);
+      --text-base: @green;
+      --essential-base: @green;
+    }
+
+    &.encore-dark-theme .encore-announcement-set,
+    &.encore-light-theme .encore-announcement-set {
+      --background-base: @sapphire;
+      --background-highlight: lighten(@sapphire, 8%);
+      --background-press: darken(@sapphire, 8%);
+      --text-base: @crust;
+      --essential-base: @crust;
+    }
+    &.encore-dark-theme .encore-announcement-subdued-set,
+    &.encore-light-theme .encore-announcement-subdued-set {
+      --background-base: fade(@sapphire, 20%);
+      --background-highlight: fade(@sapphire, 30%);
+      --background-press: fade(@sapphire, 40%);
+      --text-base: @sapphire;
+      --essential-base: @sapphire;
+    }
+
+    // Spotify paints <html> #121212 directly rather than through a variable, so
+    // the surface colour is set here. The explicit `color` matters too: Spotify's
+    // `color-scheme: dark` makes the UA default text white, which inherits into
+    // anything without a colour of its own.
+    background-color: @base !important;
+    color: @text !important;
+
+    body {
+      background-color: @base !important;
+      color: @text !important;
+    }
+
+    // Restate the UA colour scheme for the active flavour. Spotify sets this on
+    // `.encore-dark-theme` at (0,1,0); the extra class here outranks it.
+    &.encore-dark-theme,
+    &.encore-light-theme {
+      color-scheme: if(@flavor = latte, light, dark);
+    }
+
+    // Every link takes the accent, except track links — see the note below.
+    a:not([data-testid="internal-track-link"]):not([href^="/track/"]) {
+      color: @accent;
+    }
+
+    // Track links read as normal text, not the accent — in the playlist and in
+    // the Recommended list, which the tracklist rules below do not reach.
+    a[href^="/track/"],
+    a[href^="/track/"] [data-encore-id="text"] {
+      color: var(--text-base) !important;
+    }
+
+    // The Recommended heading is painted a hardcoded white with no rule behind
+    // it; --text-base is correct on the element, so point it there.
+    .playlistRecommenderContainer .encore-text-title-small {
+      color: var(--text-base) !important;
+    }
+
+    // Track list, mirroring the sidebar: title as normal text, artist and album
+    // subdued, only the playing row in the accent. Spotify's title colour resolves
+    // to white here and it repaints the secondary lines #fff on hover with a
+    // (0,5,0) rule, so all three are pinned.
+    [data-testid="tracklist-row"] [data-testid="internal-track-link"] [data-encore-id="text"] {
+      color: var(--text-base) !important;
+    }
+
+    [data-testid="tracklist-row"] span[data-encore-id="text"],
+    [data-testid="tracklist-row"] [role="gridcell"] a:not([data-testid="internal-track-link"]) {
+      color: var(--text-subdued) !important;
+    }
+
+    // The playing row shows the equaliser in place of its track number.
+    [data-testid="tracklist-row"]:has([role="gridcell"]:first-child img)
+      [data-testid="internal-track-link"] [data-encore-id="text"] {
+      color: @accent !important;
+    }
+
+    // The play/pause button that replaces the track number on row hover is
+    // hardcoded white — invisible against the light flavours.
+    [data-testid="tracklist-row"] [role="gridcell"]:first-child button {
+      color: @text !important;
+    }
+
+    // Spotify hardcodes `background-color: #000` on the app chrome with no
+    // variable involved, so the Encore block cannot reach it. The frame is a CSS
+    // grid with `gap: var(--panel-gap)`, so its black shows through the gaps
+    // between the rounded panels. @mantle is the frame tone, one step darker than
+    // the @base panels.
+    //
+    // Do NOT widen these to `.Root > div` or `:last-child`: `.Root` has three div
+    // children and the frame's last is a full-viewport grid overlay — painting
+    // that blanks the page.
+    .Root > div:first-child,
+    #global-nav-bar,
+    #Desktop_LeftSidebar_Id,
+    #Desktop_LeftSidebar_Id + div {
       background-color: @mantle !important;
     }
 
-    #main > * > *,
-    .sqKERfoKl4KwrtHqcKOd,
-    .HkbHLcqgUfXruL5xVi28,
-    .uhDzVbFHyCQDH6WrWZaC,
-    .pHrwZOFBdT8FNXnmcPPI {
-      background: @crust !important;
-    }
-
-    /* some borders on the playlist details */
-    .ePPpO_NuGDUxVRTw7y6W {
-      border-color: @surface0;
-    }
-
-    // Some animated bar icon
-    .uWvwXlS0Da1bWsRX6KOw,
-    .n5XwsUqagSoVk8oMiw1x {
-      filter: saturate(0) brightness(1.3) !important;
-    }
-    .eoWRdH,
-    .in4OjUTflcsoj9RUpf05 *,
-    .gpNta6i8q3KYJC6WBZQC * {
-      color: @subtext0 !important;
-    }
-    ._EShSNaBK1wUIaZQFJJQ {
-      box-shadow: 0 4px 20px @mantle;
-    }
-    .gHImFiUWOg93pvTefeAD,
-    .CoLO4pdSl8LGWyVZA00t {
-      background: @base !important;
-    }
-    .mjZrvVI3CxfHJXu7y0Lg,
-    .coBkWVskipFo8KxLKief .T1xI1RTSFU7Wu94UuvE6 {
-      background-color: @accent !important;
-    }
-    .ListRowTitle__LineClamp-sc-1xe2if1-0.lmgIvZ *,
-    .EaTxqhHk6J4ecKHwpY5m *,
-    .SboKmDrCTZng7t4EgNoM *,
-    .MfVrtIzQJ7iZXfRWg6eM,
-    .Ydwa1P5GkCggtLlSvphs,
-    .Fb61sprjhh75aOITDnsJ *,
-    .Ai_McRq9wJEYK21w8nX_ *,
-    .QZhV0hWVKlExlKr266jo::placeholder,
-    .JzZyf6OGCGtdscOZGt8Y.t6HIrX67Lp80Nj6tGauz *,
-    .hfdkySA4kiUldFsPj9lD.ZcNcu7WZgOAz_Mkcoff3 *,
-    .ListRowTitle__LineClamp-sc-1xe2if1-0 *,
-    .FZhaXNtbN3Crwrgd0TA7.control-button,
-    .COJ84QbXPrd4jkO1HU2N *,
-    .zhQX2DOI2muMo8EKsZ6h,
-    .MHIOvvlSYRmF7VAJDLWy,
-    .JouuH90_RNAdTj0ZjcCA,
-    .r9m6lHy7RyIPDzW1Youe,
-    .PDPsYDh4ntfQE3B4duUI,
-    .bfQ2S9bMXr_kJjqEfcwA *,
-    .QO9loc33XC50mMRUCIvf,
-    .G7zO58ORUHxcUw0sXktM,
-    .rq2VQ5mb9SDAFWbBIUIn *,
-    .lp9Tfm4rsM9_pfbIE0zd,
-    .w6j_vX6SF5IxSXrrkYw5,
-    .prGqQr33U0mG14TJ5V8a *,
-    .BQD_pE0Nva_z6z7CvZww *,
-    .W5cB_o0XkkU7Q8tlTGxq,
-    .PGSe59fD1Hwc9yUM2d3U a,
-    .jb9xD5ECTqKFK02qe3HZ *,
-    .X8yW2lJbFCQfV5GjoRwL *,
-    .tbvnCR3ZJxmAKY6nRPBe,
-    .CmR9tHJ5ta6oWJlKBm3k *,
-    .xgmjVLxjqfcXK5BV_XyN.fUYMR7LuRXv0KJWFvRZA,
-    .DzWw3g4E_66wu9ktqn36 .home-active-icon,
-    .Footer__StyledFooter-sc-xwm5vq-0 *,
-    .DzWw3g4E_66wu9ktqn36 .search-active-icon,
-    .dYnaPI,
-    .home-active-icon,
-    .zOsKPnD_9x3KJqQCSmAq,
-    .beyOcd3p0PEzhrlKIbU1,
-    .oORVTPvg6eTQflVKKgw8 {
+    // The global nav's buttons hardcode white (the home icon renders #fff, the
+    // search icon turns white on hover), so they are pinned to @text.
+    #global-nav-bar [class*="legacy-button"] {
       color: @text !important;
     }
-    .IjYxRc5luMiDPhKhZVUH:focus-within:not(.tH1iuxCV8NexP4pzEBa4)
-      .ObVor_8sQq5whKbtWs8a,
-    .IjYxRc5luMiDPhKhZVUH:focus-within:not(.tH1iuxCV8NexP4pzEBa4)
-      .PAqIqZXvse_3h6sDVxU0,
-    .IjYxRc5luMiDPhKhZVUH:focus-within:not(.tH1iuxCV8NexP4pzEBa4)
-      .UudGCx16EmBkuFPllvss
-      a,
-    .IjYxRc5luMiDPhKhZVUH:focus-within:not(.tH1iuxCV8NexP4pzEBa4)
-      .W676nknusnBt8sz19YVV,
-    .IjYxRc5luMiDPhKhZVUH:focus-within:not(.tH1iuxCV8NexP4pzEBa4)
-      ._TH6YAXEzJtzSxhkGSqu,
-    .IjYxRc5luMiDPhKhZVUH:focus-within:not(.tH1iuxCV8NexP4pzEBa4)
-      ._TH6YAXEzJtzSxhkGSqu
-      a,
-    .IjYxRc5luMiDPhKhZVUH:hover:not(.tH1iuxCV8NexP4pzEBa4)
-      .ObVor_8sQq5whKbtWs8a,
-    .IjYxRc5luMiDPhKhZVUH:hover:not(.tH1iuxCV8NexP4pzEBa4)
-      .PAqIqZXvse_3h6sDVxU0,
-    .IjYxRc5luMiDPhKhZVUH:hover:not(.tH1iuxCV8NexP4pzEBa4)
-      .UudGCx16EmBkuFPllvss
-      a,
-    .IjYxRc5luMiDPhKhZVUH:hover:not(.tH1iuxCV8NexP4pzEBa4)
-      .W676nknusnBt8sz19YVV,
-    .IjYxRc5luMiDPhKhZVUH:hover:not(.tH1iuxCV8NexP4pzEBa4)
-      ._TH6YAXEzJtzSxhkGSqu,
-    .IjYxRc5luMiDPhKhZVUH:hover:not(.tH1iuxCV8NexP4pzEBa4)
-      ._TH6YAXEzJtzSxhkGSqu
-      a,
-    .IjYxRc5luMiDPhKhZVUH.JgERXNoqNav5zOHiZGfG .PAqIqZXvse_3h6sDVxU0,
-    .IjYxRc5luMiDPhKhZVUH.JgERXNoqNav5zOHiZGfG .UudGCx16EmBkuFPllvss,
-    .IjYxRc5luMiDPhKhZVUH.JgERXNoqNav5zOHiZGfG .UudGCx16EmBkuFPllvss a,
-    .IjYxRc5luMiDPhKhZVUH.JgERXNoqNav5zOHiZGfG ._TH6YAXEzJtzSxhkGSqu,
-    .IjYxRc5luMiDPhKhZVUH.JgERXNoqNav5zOHiZGfG ._TH6YAXEzJtzSxhkGSqu a,
-    .IjYxRc5luMiDPhKhZVUH.JgERXNoqNav5zOHiZGfG .ucB9avGYvzsmzXUOw0S7,
-    .IjYxRc5luMiDPhKhZVUH.JgERXNoqNav5zOHiZGfG:hover .PAqIqZXvse_3h6sDVxU0,
-    .IjYxRc5luMiDPhKhZVUH.JgERXNoqNav5zOHiZGfG:hover .UudGCx16EmBkuFPllvss,
-    .IjYxRc5luMiDPhKhZVUH.JgERXNoqNav5zOHiZGfG:hover .UudGCx16EmBkuFPllvss a,
-    .IjYxRc5luMiDPhKhZVUH.JgERXNoqNav5zOHiZGfG:hover ._TH6YAXEzJtzSxhkGSqu,
-    .IjYxRc5luMiDPhKhZVUH.JgERXNoqNav5zOHiZGfG:hover ._TH6YAXEzJtzSxhkGSqu a,
-    .IjYxRc5luMiDPhKhZVUH.JgERXNoqNav5zOHiZGfG:hover .ucB9avGYvzsmzXUOw0S7,
-    .NPv26QCDgdnwsPOlYJmQ div:nth-child(2) {
-      color: @subtext1;
+
+    // The library's search control hardcodes a translucent white — the magnifier
+    // and the field's own text. Matched to the sort control beside it.
+    #Desktop_LeftSidebar_Id [data-testid="expand-button"] {
+      color: var(--text-subdued) !important;
     }
-    .VKCcyYujazVPj6VkksPM svg path {
-      fill: @text;
+
+    #Desktop_LeftSidebar_Id [role="searchbox"] {
+      color: var(--text-base) !important;
     }
-    .ThG4UqWk7ASXCMm69Opn,
-    .BQD_pE0Nva_z6z7CvZww *,
-    .k2ndSrHzhAsXBcLqRKYx * {
-      color: @overlay2 !important;
+
+    // Menu icons are painted from an inline `--encore-icon-fill: var(--text-subdued)`,
+    // too faint at 16px; the inline style needs `!important` to beat.
+    [data-encore-id="menuRow"] svg[data-encore-id="icon"] {
+      --encore-icon-fill: @text !important;
     }
-    .gqYYMz8DkhaT3e44LcHQ span {
-      color: @base;
+
+    // The row you are on. Spotify never paints a background here — it brightens
+    // the label from --text-subdued to --text-base, which has no headroom on a
+    // light theme, so the row gets a background step and the accent instead.
+    [data-encore-id="menuRow"]:hover,
+    [data-encore-id="menuRow"][data-focused],
+    [data-encore-id="menuRow"][data-open] {
+      background-color: @surface2 !important;
     }
-    *[class*="ButtonInner-sc-14ud5tc-0 GBxjH encore-bright-accent-set vq0lsCoYrDUDvkuUIaRg"]
-      * {
-      color: @crust !important;
-      fill: @crust !important;
+
+    [data-encore-id="menuRow"]:hover [data-encore-id="text"],
+    [data-encore-id="menuRow"][data-focused] [data-encore-id="text"],
+    [data-encore-id="menuRow"][data-open] [data-encore-id="text"] {
+      color: @accent !important;
     }
-    .bk509U3ZhZc9YBJAmoPB {
-      background: @mantle;
+
+    // Dividers are `border-color: var(--background-tinted-base)`, which maps to
+    // @mantle — LIGHTER than the menu surface, so they read as white rules.
+    [data-encore-id="menuDivider"] {
+      border-color: @text !important;
     }
-    .HVCCFeUiHVwZVv74p34a *,
-    .mXNT9H2GU7lDW4cGx0q1,
-    .uV8q95GGAb2VDtL3gpYa {
-      background: @surface0 !important;
+
+    // The canvas's rounded corners render black wedges that nothing here reaches
+    // — every layer around the canvas measures @base/@mantle.
+
+    // Everything sitting on the entity header's cover-art gradient: the title,
+    // the "Edit details" pencil, and the action row (play, shuffle, download,
+    // more, the List toggle). All read --text-base, the dark end of the palette.
+    //
+    // Buttons carrying encore-internal-color-text-bright-accent are enabled
+    // toggles and keep the accent, so they are excluded — this rule's !important
+    // would otherwise flatten them.
+    [data-testid="entity-header"] h1,
+    [data-testid="entity-header"] button:not(.encore-internal-color-text-bright-accent),
+    [data-testid="action-bar"] button:not(.encore-internal-color-text-bright-accent) {
+      color: @onArtwork !important;
     }
-    ._VADS4mdajCt5Yuf6KjW,
-    .uJjmxe0T11dUVeW6Biz8 {
-      background-color: @base;
+
+    // The footer hardcodes #121212 / #000 where its own sibling container uses
+    // var(--background-base). Match the content surface.
+    .footer,
+    .footer--full {
+      background-color: var(--background-base);
     }
-    .QO9loc33XC50mMRUCIvf {
-      background-color: @surface0;
+
+
+    // Spotify shadows the carousel variables locally, so they are re-declared
+    // here on the shelf and its ancestors.
+    [data-shelf="carousel"],
+    :has(> [data-shelf="carousel"]),
+    :has([data-shelf="carousel"]) {
+      --carousel-start-chevron-gradient: @base !important;
+      --carousel-end-chevron-gradient: @base !important;
     }
-    .QO9loc33XC50mMRUCIvf:focus {
-      -webkit-box-shadow: 0 0 0 2px @text;
-      box-shadow: 0 0 0 2px @text;
+
+    // Video cards carry a hardcoded black hover scrim; fade to the card surface.
+    [class*="videoLayoutCard"]::after {
+      background: linear-gradient(transparent 45%, fade(@base, 60%) 100%) !important;
     }
-    .QO9loc33XC50mMRUCIvf:hover {
-      background-color: @surface1;
+
+    // The right-panel video canvas layers three hardcoded #121212 scrims over the
+    // video; all three are repainted in the surface colour. The third hides on
+    // hover, which is why the pane only looked right while pointed at.
+    [data-canvas-surface] div:has(> video) + div > div:nth-child(1) {
+      background: linear-gradient(fade(@base, 85%) 0%, transparent 30%) !important;
     }
-    .H6jh9Xd7DNOq3NsLDmCB:active,
-    .H6jh9Xd7DNOq3NsLDmCB:focus,
-    .H6jh9Xd7DNOq3NsLDmCB:hover {
-      color: @text !important;
+
+    [data-canvas-surface] div:has(> video) + div > div:nth-child(2) {
+      background: linear-gradient(transparent 0% 55%, fade(@base, 80%) 72%, @base 90%) !important;
     }
-    .NbcaczStd8vD2rHWwaKv,
-    .QZhV0hWVKlExlKr266jo {
-      background-color: @surface0;
-      color: @text;
+
+    [data-canvas-surface] div:has(> video) + div > div:nth-child(3) {
+      background: linear-gradient(fade(@base, 63%) 0%, fade(@base, 53%) 30% 70%, @base 95%) !important;
     }
-    div[role*="menuitem"] {
-      background-color: @surface0 !important;
+
+    // Now-playing bar. The transport buttons read `--toggle-button-color`, which
+    // Spotify points at `--text-subdued` — legible on its own #000 bar, low
+    // contrast on @mantle. Pointed at the accent.
+    //
+    // The sliders are worse: the played portion, handle and buffer come from
+    // `--fg-color` / `--mg-color`, hardcoded #fff / #ffffffb3, and only
+    // `--is-active-fg-color` is accent-driven — hover-only. All are declared
+    // locally on hashed classes with no stable hook, so they are re-declared here;
+    // `:has(input[type=range])` reaches the wrapper, and the layer stack declaring
+    // --fg-color is not its descendant, hence the wildcard.
+    #Desktop_LeftSidebar_Id + div button {
+      color: @accent;
     }
-    .H6jh9Xd7DNOq3NsLDmCB,
-    .htqz7Vb8mLJvGKTi1vrs,
-    .dsbIME {
-      color: @text;
+
+    #Desktop_LeftSidebar_Id + div input[type="range"],
+    #Desktop_LeftSidebar_Id + div :has(input[type="range"]) * {
+      --fg-color: @accent;
+      --mg-color: fade(@accent, 55%);
+      --is-active-fg-color: @accent;
+      --progress-bar-active-fg-color: @accent;
+      --progress-bar-bg-color: fade(@accent, 30%);
+      --volume-slider-background: fade(@accent, 30%);
     }
-    .IconWrapper__Wrapper-sc-1hf1hjl-0 svg {
-      color: @crust !important;
-    }
-    .kPpCsU {
-      fill: @text;
-    }
-    .VgSbatGBB9XwTH2_dsxg .ql0zZd7giPXSnPg75NR0 {
-      background: @base !important;
-      color: @text;
-    }
-    .HsbczDqu9qjcYr7EIdHR,
-    .rovbQsmAS_mwvpKHaVhQ * {
-      background: transparent !important;
-    }
-    .Z35BWOA10YGn5uc9YgAp,
-    .pQmF4tvRpUeLWgPKUcW7 {
-      background-color: @crust;
-    }
-    .S4OmZ_IZexmZ5dasPqW5 {
-      background-color: @accent !important;
-    }
-    .T1xI1RTSFU7Wu94UuvE6[style*="background-color:"] {
-      background-color: @accent !important;
-    }
-    .fIvMht6B9HdROywMNJZ4.hIFR8WDm_54EEIa1gwpC {
-      background-color: @accent !important;
-    }
-    // Explicit icon
-    .kpGMQq1KFz620g_BD_dS {
-      background-color: @overlay0;
-    }
+
     .link-subtle {
       color: @subtext1;
       &:hover {
         color: @text;
       }
     }
-    .c0KyMkxeMCWQGE7cR8s_,
-    .s58sp4t3h1uU9n_42KqD,
-    .TextForLabel-sc-1jqya9m-0 span {
-      color: @base !important;
-    }
-    // Search cards
-    .LunqxlFIupJw_Dkx6mNx {
-      background: @mantle !important;
-    }
-    .bQthUEx0_U98DJkT1saO,
-    .RVRoa p {
+
+    // Encore's text utility classes are stable and used throughout the app.
+    .encore-text {
       color: @text;
     }
-    // Social buttons
-    .kmZeYl {
-      background-color: @mantle;
-      &:hover {
-        background-color: @crust;
-      }
+
+    // Structural / ARIA hooks that survive Spotify's CSS-in-JS churn.
+    div[role="menuitem"] {
+      background-color: @surface0 !important;
+      color: @text;
     }
-    // Cookie Banner
-    #onetrust-banner-sdk {
-      background-color: @base !important;
-      color: @text !important;
-    }
-    #onetrust-policy-text,
-    .ot-dpd-title,
-    .onetrust-policy-title,
-    .ot-text-bold {
-      color: @text !important;
-    }
-    .ot-dpd-desc,
-    .ot-link-btn {
-      color: @text !important;
-    }
-    #onetrust-consent-sdk #onetrust-policy-title {
-      color: @text !important;
-    }
-    #onetrust-banner-sdk button {
-      color: @text !important;
-    }
-    #onetrust-pc-btn-handler {
-      background-color: @base !important;
-    }
-    // Cookie Settings
-    #onetrust-consent-sdk #onetrust-pc-sdk,
-    .ot-acc-txt,
-    .ot-acc-grpdesc {
-      background-color: @base !important;
-    }
-    #onetrust-consent-sdk #onetrust-pc-sdk #ot-pc-title,
-    #onetrust-consent-sdk #onetrust-pc-sdk #ot-pc-desc,
-    #onetrust-consent-sdk #onetrust-pc-sdk h3,
-    #onetrust-consent-sdk #onetrust-pc-sdk h5,
-    #onetrust-consent-sdk #onetrust-pc-sdk h4,
-    #onetrust-consent-sdk #onetrust-pc-sdk h6,
-    #onetrust-consent-sdk #onetrust-pc-sdk h2,
-    #onetrust-pc-sdk .ot-always-active,
-    .ot-acc-txt,
-    .ot-acc-grpdesc,
-    #onetrust-consent-sdk #onetrust-pc-sdk p {
-      color: @text !important;
-    }
-    #onetrust-pc-sdk .ot-accordion-layout.ot-cat-item {
-      border-color: @accent !important;
+
+    // Context menus and tooltips (tippy.js — third-party, stable selectors).
+    div[data-tippy-root],
+    #context-menu,
+    #hover-or-focus-tooltip {
       border-radius: 8px;
+      background-color: @surface0;
+      color: @text;
     }
+
+    // Nav tooltips. The box is painted from a locally-declared
+    // `--generic-tooltip-background-color: #282828` and its label span from
+    // `--background-elevated-base` — near-black in Spotify's dark theme, and a
+    // light pill inside a dark frame on ours. Repainted as one @surface0 surface.
+    // `[data-tippy-root]` is tippy.js's own wrapper, stable where the classes are
+    // not. The activation tooltip is excluded: deliberately accent-coloured.
+    [data-tippy-root] > div:not([data-theme~="activation"]),
+    [data-tippy-root] > div:not([data-theme~="activation"]) * {
+      background-color: @surface0 !important;
+      color: @text !important;
+    }
+
+    .tippy-box[data-theme~="activation"],
+    .tippy-box[data-theme~="activation"] * {
+      background-color: @accent !important;
+      color: @crust !important;
+    }
+
+    .tippy-arrow {
+      color: @surface0 !important;
+    }
+
+    // Cookie banner (OneTrust — third-party, stable selectors).
+    #onetrust-banner-sdk,
+    #onetrust-pc-sdk,
+    #onetrust-pc-sdk * {
+      background-color: @base !important;
+      color: @text !important;
+      border-color: @surface1 !important;
+    }
+
     #onetrust-consent-sdk
       #onetrust-pc-sdk
       button:not(
@@ -418,162 +510,7 @@
       ) {
       background-color: @accent !important;
       border-color: @accent !important;
-    }
-    // Vendors List
-    #onetrust-consent-sdk #onetrust-pc-sdk .ot-sel-all-hdr span {
-      color: @text;
-    }
-    #onetrust-pc-sdk input[type="text"] {
-      background-color: @mantle !important;
-      border-color: @accent !important;
-    }
-    #onetrust-pc-sdk .ot-pc-header,
-    #onetrust-pc-sdk ul li {
-      border-bottom-color: @accent !important;
-      border-top-color: @accent !important;
-    }
-    #ot-ven-lst {
-      border-top-color: @accent !important;
-    }
-    .ot-pc-footer {
-      border-top-color: @accent !important;
-    }
-    #onetrust-pc-sdk li > button {
-      border-top-color: @accent !important;
-    }
-    #onetrust-consent-sdk #onetrust-pc-sdk #ot-sel-blk {
-      background-color: @base !important;
-    }
-    // Sign Up Banner
-    .dz_h98rH9nZCwfPdnKgr {
-      background-image: none;
-    }
-    // Icon
-    .RfidWIoz8FON2WhFoItU {
-      color: @text;
-    }
-    // Playlist bottom
-    .cuLHaM {
-      background-color: @base;
-    }
-    // Left Sidebar
-    #Desktop_LeftSidebar_Id {
-      background-color: transparent;
-    }
-    // Sidebar top
-    .y2UicQnlTq148rL8Y0jp {
-      box-shadow: 0 6px 10px @mantle;
-    }
-    // Bottom player
-    .vnCew8qzJq3cVGlYFXRI {
-      background-color: @text;
-    }
-    .vnCew8qzJq3cVGlYFXRI * {
-      fill: @crust;
-    }
-
-    .rovbQsmAS_mwvpKHaVhQ .PFgcCoJSWC3KjhZxHDYH * {
-      fill: @text !important;
-    }
-    .TywOcKZEqNynWecCiATc {
-      --bg-color: @surface1;
-      --fg-color: @text;
-      --is-active-fg-color: @accent;
-    }
-    a {
-      color: @accent;
-    }
-    .Ng3dPPA2_1CFYkzPukjM {
-      background: @blue;
-    }
-    .KAZD28usA1vPz5GVpm63.EHxL6K_6WWDlTCZP6x5w::after {
-      background-color: @accent;
-    }
-    .tippy-box[data-theme~="activation"] {
-      background-color: @accent;
-      color: @crust;
-      .c0KyMkxeMCWQGE7cR8s_ *,
-      .TextForLabel-sc-1jqya9m-0.kIsEKW {
-        color: @crust;
-      }
-    }
-    .YIJxiTuPgMQav316cRqP {
-      --generic-tooltip-background-color: @surface0;
-    }
-    .tippy-arrow {
-      color: @surface0 !important;
-    }
-    .zrvvPyoxE6wQNqnu0yWA,
-    .mjprSb2e1tKJpqwvgFSh,
-    .jW4eWdr_LUeOXwPpKhWG {
-      color: @text;
-      background: @surface0;
-    }
-    input:checked ~ .Js64TOfWtHksI6TQ6knT {
-      background: @accent !important;
-    }
-    .bXJ77rNIJ18Y0GfegQdr + label > :first-child {
-      background: @text !important;
-    }
-    .Z35BWOA10YGn5uc9YgAp:focus-within,
-    .Z35BWOA10YGn5uc9YgAp:hover,
-    .Z35BWOA10YGn5uc9YgAp[data-context-menu-open="true"] {
-      background: @mantle !important;
-    }
-    .wC9sIed7pfp47wZbmU6m:hover,
-    .wC9sIed7pfp47wZbmU6m:not([aria-checked="true"]):focus {
-      background: @surface0 !important;
-    }
-    .DuEPSADpSwCcO880xjUG:not(:first-child) > .QgtQw2NJz7giDZxap2BB::before {
-      border-color: @surface0;
-    }
-    .pSxFsY9Fgcj5f8Gf05mh,
-    .qyKJPLjz8o4jnbk92JOn {
-      background-color: fade(@crust, 70%);
-    }
-    .eG930DCaQXDFqjhxRGIs > * {
-      background: @crust !important;
-    }
-    .IconWrapper__Wrapper-sc-1hf1hjl-0.fIXqki svg {
-      color: @text !important;
-    }
-    .IconWrapper__Wrapper-sc-1hf1hjl-0.bjlVXn svg.bneLcE {
-      color: @base !important;
-    }
-    // Shuffle / Loop Icons
-    .OF_3F0SQCsBtL1jSTlTA svg,
-    .OF_3F0SQCsBtL1jSTlTA::after,
-    .tP0mccyU1WAa7I9PevC1 svg,
-    .tP0mccyU1WAa7I9PevC1::after {
-      color: @accent !important;
-    }
-    // Full Screen Song Window
-    .npv-up-next {
-      background-color: @surface0 !important;
-    }
-    .mbUrqWP55sK6zhspiR72 button {
-      color: @text !important;
-    }
-    .npv-lyrics__text-wrapper--previous p {
-      color: @subtext1 !important;
-    }
-    .npv-lyrics__text-wrapper--current p {
-      color: @text !important;
-    }
-    .npv-lyrics__text-wrapper--next p {
-      color: @subtext0 !important;
-    }
-    .npv-lyrics__text--credits {
-      color: @text !important;
-    }
-    // Context Menus
-    div[data-tippy-root],
-    #context-menu,
-    #hover-or-focus-tooltip,
-    .nYdM55iHFByRTzJUmx9X {
-      border-radius: 8px;
-      background-color: @surface0;
-      color: @text;
+      color: @crust !important;
     }
   }
 }
